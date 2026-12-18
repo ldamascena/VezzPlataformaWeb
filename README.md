@@ -84,6 +84,10 @@ A API **não tem CORS**. O proxy do Vite resolve só em desenvolvimento. Em prod
 
 Nos dois casos o servidor precisa devolver `index.html` para as rotas do frontend (`/agenda`, `/clientes`...).
 
+## Busca de CEP
+
+No cadastro de empresa, o CEP completo é consultado no [ViaCEP](https://viacep.com.br), direto do navegador, para preencher logradouro, bairro, cidade e UF. Só o CEP é enviado, sem o token da sessão. Se o serviço falhar ou o CEP não existir, o endereço é preenchido à mão.
+
 ## Sessão
 
 O token fica no `sessionStorage` e vale 60 minutos. Como a API não tem refresh token, depois disso é preciso entrar de novo.

@@ -14,6 +14,7 @@ import { aplicarErros } from '@/lib/erros-formulario'
 import { SEGMENTOS } from '@/lib/formatos'
 import * as m from '@/lib/mascaras'
 import { EMPRESA_INICIAL, esquemaEmpresa, paraRequest } from './empresa-formulario'
+import { useBuscaCep } from './useBuscaCep'
 
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ')
 
@@ -34,6 +35,7 @@ export function NovaEmpresa() {
   const { errors: e, isSubmitting } = form.formState
   const tipo = useWatch({ control: form.control, name: 'tipoPessoa' })
   const campo = form.register
+  const { aoMudarCep, mensagemCep } = useBuscaCep(form)
 
   const salvar = form.handleSubmit(async (dados) => {
     setFalha(null)
@@ -107,7 +109,13 @@ export function NovaEmpresa() {
         )}
 
         <Secao titulo="Endereço">
-          <Campo rotulo="CEP" erro={e.endereco?.cep?.message}><InputMascarado inputMode="numeric" mascara={m.cep} {...campo('endereco.cep')} /></Campo>
+          <Campo rotulo="CEP" ajuda={mensagemCep} erro={e.endereco?.cep?.message}>
+            <InputMascarado
+              inputMode="numeric"
+              mascara={m.cep}
+              {...campo('endereco.cep', { onChange: (evento) => void aoMudarCep(evento.target.value) })}
+            />
+          </Campo>
           <Campo rotulo="Logradouro" erro={e.endereco?.logradouro?.message}>
             <Input {...campo('endereco.logradouro')} />
           </Campo>
