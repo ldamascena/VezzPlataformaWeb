@@ -2,16 +2,17 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { agendamentos } from '@/api/endpoints'
 import type { Agendamento } from '@/api/types'
-import { Aviso, Confirmar, Estado, Selecao, Titulo } from '@/components/comum'
-import { Badge } from '@/components/ui/badge'
+import { Aviso, Estado, Selecao, Titulo } from '@/components/comum'
+import { Confirmar } from '@/components/Confirmar'
+import { Situacao } from '@/components/Situacao'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { useAcao } from '@/components/useAcao'
 import { formatarDia, inicioDaSemana, noFuso, paraUtc, somarDias } from '@/lib/datas'
-import { moeda, STATUS_AGENDAMENTO } from '@/lib/formatos'
+import { moeda } from '@/lib/formatos'
 import { cn } from '@/lib/utils'
-import { useFuso, useNomesDeClientes, useProfissionais } from './dados'
+import { useFuso, useHoje, useNomesDeClientes, useProfissionais } from './dados'
 import { NovoAgendamento } from './NovoAgendamento'
 
 type Visao = 'dia' | 'semana'
@@ -19,11 +20,13 @@ type Acao = 'concluir' | 'cancelar' | 'nao-compareceu'
 
 export function Agenda() {
   const fuso = useFuso()
+  // Começa a buscar a equipe junto com a configuração, sem esperar o fuso.
+  useProfissionais()
   return fuso ? <Calendario fuso={fuso} /> : <Estado carregando erro={null}>{null}</Estado>
 }
 
 function Calendario({ fuso }: { fuso: string }) {
-  const hoje = noFuso(new Date(), fuso).dia
+  const hoje = useHoje(fuso)
   const [dia, setDia] = useState(hoje)
   const [visao, setVisao] = useState<Visao>('dia')
   const [profissionalId, setProfissionalId] = useState('')
@@ -48,6 +51,13 @@ function Calendario({ fuso }: { fuso: string }) {
   )
 
   const passo = dias.length
+  const porDia = new Map<string, Agendamento[]>()
+  for (const a of itens) {
+    const chave = noFuso(a.inicio, fuso).dia
+    const grupo = porDia.get(chave)
+    if (grupo) grupo.push(a)
+    else porDia.set(chave, [a])
+  }
 
   function cartao(a: Agendamento) {
     const marcado = a.status === 'Marcado'
@@ -56,7 +66,7 @@ function Calendario({ fuso }: { fuso: string }) {
         <CardContent className="space-y-1 px-3 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <strong>{noFuso(a.inicio, fuso).hora} – {noFuso(a.fim, fuso).hora}</strong>
-            <Badge variant={marcado ? 'default' : 'outline'}>{STATUS_AGENDAMENTO[a.status]}</Badge>
+            <Situacao de="agendamento" valor={a.status} />
           </div>
           <p className="font-medium">{nomeCliente(a.clienteId)}</p>
           <p className="text-muted-foreground">{a.servicoNome} · {moeda(a.preco)}</p>
@@ -126,7 +136,7 @@ function Calendario({ fuso }: { fuso: string }) {
       <Estado carregando={consulta.isPending} erro={consulta.error}>
         <div className={cn('grid gap-3', visao === 'semana' && 'md:grid-cols-2 xl:grid-cols-7')}>
           {dias.map((d) => {
-            const doDia = itens.filter((a) => noFuso(a.inicio, fuso).dia === d)
+            const doDia = porDia.get(d) ?? []
             return (
               <section key={d} className="space-y-2">
                 <h2 className="text-sm font-semibold capitalize">

@@ -1,5 +1,10 @@
-import { NavLink, Outlet } from 'react-router'
+import { Suspense } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router'
+import { LimiteDeErro } from '@/components/LimiteDeErro'
+import { SeletorTema } from '@/components/SeletorTema'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import { preCarregar } from '@/rotas'
 import { sessaoStore } from '@/auth/session'
 import { useSessao } from '@/auth/useSessao'
 import { cn } from '@/lib/utils'
@@ -20,6 +25,7 @@ const PERFIL = { AdminPlataforma: 'Administrador', Dono: 'Dono', Profissional: '
 
 export function Layout() {
   const sessao = useSessao()!
+  const { pathname } = useLocation()
   const menu = sessao.perfil === 'AdminPlataforma' ? MENU_ADMIN : MENU_EMPRESA
 
   return (
@@ -31,6 +37,8 @@ export function Layout() {
             <NavLink
               key={para}
               to={para}
+              onMouseEnter={() => preCarregar(para)}
+              onFocus={() => preCarregar(para)}
               className={({ isActive }) =>
                 cn('rounded-md px-3 py-2 text-sm', isActive ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')
               }
@@ -42,11 +50,19 @@ export function Layout() {
         <div className="space-y-2 text-sm md:mt-auto">
           <p className="truncate" title={sessao.email}>{sessao.email}</p>
           <p className="text-muted-foreground">{PERFIL[sessao.perfil]}</p>
-          <Button variant="outline" size="sm" onClick={() => sessaoStore.sair()}>Sair</Button>
+          <div className="flex flex-wrap gap-2">
+            <SeletorTema />
+            <Button variant="outline" size="sm" onClick={() => sessaoStore.sair()}>Sair</Button>
+          </div>
         </div>
       </aside>
       <main className="min-w-0 flex-1 p-4 md:p-8">
-        <Outlet />
+        {/* A chave limpa o erro ao trocar de tela. */}
+        <LimiteDeErro key={pathname}>
+          <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+            <Outlet />
+          </Suspense>
+        </LimiteDeErro>
       </main>
     </div>
   )

@@ -1,6 +1,7 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
+import { useSyncExternalStore } from 'react'
 import { clientes, minhaEmpresa, profissionais } from '@/api/endpoints'
-import { FUSO_PADRAO } from '@/lib/datas'
+import { FUSO_PADRAO, noFuso } from '@/lib/datas'
 
 export const useConfiguracao = () =>
   useQuery({ queryKey: ['configuracao'], queryFn: minhaEmpresa.configuracao })
@@ -15,12 +16,21 @@ export function useFuso() {
 export function useProfissionais() {
   const consulta = useQuery({ queryKey: ['profissionais'], queryFn: profissionais.listar })
   const lista = consulta.data ?? []
+  const porId = new Map(lista.map((p) => [p.profissionalId, p.nome]))
   return {
     lista,
     ativos: lista.filter((p) => p.ativo),
     // Quem não é dono não recebe os desativados.
-    nome: (id: string) => lista.find((p) => p.profissionalId === id)?.nome ?? 'Profissional desativado',
+    nome: (id: string) => porId.get(id) ?? 'Profissional desativado',
   }
+}
+
+/** Dia atual no fuso do salão, atualizado se a tela ficar aberta na virada do dia. */
+export const useHoje = (fuso: string) => useSyncExternalStore(acompanharRelogio, () => noFuso(new Date(), fuso).dia)
+
+function acompanharRelogio(avisar: () => void) {
+  const relogio = setInterval(avisar, 60_000)
+  return () => clearInterval(relogio)
 }
 
 /** Pedidos e agendamentos só trazem o id: busca cada cliente uma vez e guarda em cache. */

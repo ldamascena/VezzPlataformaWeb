@@ -8,7 +8,7 @@ export interface Sessao {
   perfil: Perfil
 }
 
-const CHAVE = 'vezz.sessao'
+const CHAVE = 'vezz.sessao:v1'
 const PERFIS: Perfil[] = ['AdminPlataforma', 'Dono', 'Profissional']
 
 /** Lê as informações do JWT. Quem valida a assinatura é a API. */
@@ -28,9 +28,9 @@ export function criarSessao(token: string, expiraEm: string): Sessao | null {
 export const expirada = (sessao: Sessao, agora = Date.now()) => Date.parse(sessao.expiraEm) <= agora
 
 function carregar(): Sessao | null {
-  const texto = sessionStorage.getItem(CHAVE)
-  if (!texto) return null
   try {
+    const texto = sessionStorage.getItem(CHAVE)
+    if (!texto) return null
     const sessao = JSON.parse(texto) as Sessao
     return expirada(sessao) ? null : sessao
   } catch {
@@ -44,8 +44,12 @@ const ouvintes = new Set<() => void>()
 
 function definir(sessao: Sessao | null) {
   atual = sessao
-  if (sessao) sessionStorage.setItem(CHAVE, JSON.stringify(sessao))
-  else sessionStorage.removeItem(CHAVE)
+  try {
+    if (sessao) sessionStorage.setItem(CHAVE, JSON.stringify(sessao))
+    else sessionStorage.removeItem(CHAVE)
+  } catch {
+    // Sem armazenamento: a sessão vale só até recarregar.
+  }
   ouvintes.forEach((avisar) => avisar())
 }
 

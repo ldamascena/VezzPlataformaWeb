@@ -5,6 +5,7 @@ import { Navigate } from 'react-router'
 import { z } from 'zod'
 import { auth } from '@/api/endpoints'
 import { Aviso, Campo } from '@/components/comum'
+import { SeletorTema } from '@/components/SeletorTema'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -39,7 +40,7 @@ export function Login() {
   })
 
   return (
-    <div className="bg-muted flex min-h-screen items-center justify-center p-4">
+    <div className="bg-muted flex min-h-screen flex-col items-center justify-center gap-4 p-4">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle className="text-2xl">Vezz</CardTitle>
@@ -60,6 +61,7 @@ export function Login() {
           </form>
         </CardContent>
       </Card>
+      <SeletorTema />
     </div>
   )
 }

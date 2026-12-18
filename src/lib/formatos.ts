@@ -1,7 +1,8 @@
 import type { DiaSemana, Segmento, StatusAgendamento, StatusPedido } from '@/api/types'
 
-export const moeda = (valor: number) =>
-  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor)
+const reais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+
+export const moeda = (valor: number) => reais.format(valor)
 
 export const soDigitos = (texto: string) => texto.replace(/\D/g, '')
 

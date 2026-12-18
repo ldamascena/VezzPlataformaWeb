@@ -6,7 +6,7 @@ import type { Pedido, StatusPedido } from '@/api/types'
 import { useEhDono } from '@/auth/useSessao'
 import { Aviso, Campo, Estado, Paginacao, Selecao, Titulo } from '@/components/comum'
 import { Janela } from '@/components/Janela'
-import { Badge } from '@/components/ui/badge'
+import { Situacao } from '@/components/Situacao'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -173,7 +173,7 @@ export function Pedidos() {
                   {p.motivoRecusa && <p className="text-muted-foreground text-xs">Recusa: {p.motivoRecusa}</p>}
                 </TableCell>
                 <TableCell>{p.profissionalId ? profissionais.nome(p.profissionalId) : 'Sem preferência'}</TableCell>
-                <TableCell><Badge variant="outline">{STATUS_PEDIDO[p.status]}</Badge></TableCell>
+                <TableCell><Situacao de="pedido" valor={p.status} /></TableCell>
                 <TableCell className="space-x-2 text-right">
                   {p.status === 'Pendente' && (
                     <>

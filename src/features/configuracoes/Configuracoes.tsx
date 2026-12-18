@@ -15,6 +15,15 @@ import { aplicarErros } from '@/lib/erros-formulario'
 import { DIAS } from '@/lib/formatos'
 import { esquemaConfiguracao, paraConfiguracao, paraFormulario } from './configuracao-formulario'
 
+// Lista fixa: montada uma vez, não a cada tecla digitada no formulário.
+const listaDeFusos = (
+  <datalist id="fusos">
+    {Intl.supportedValuesOf('timeZone')
+      .filter((f) => f.startsWith('America/'))
+      .map((f) => <option key={f} value={f} />)}
+  </datalist>
+)
+
 function Secao({ titulo, descricao, children }: { titulo: string; descricao?: string; children: ReactNode }) {
   return (
     <Card>
@@ -69,12 +78,8 @@ function Formulario({ configuracao }: { configuracao: Configuracao }) {
             </Campo>
             <Campo rotulo="Fuso horário (IANA)" erro={e.fusoHorario?.message}>
               <Input list="fusos" {...campo('fusoHorario')} />
-              <datalist id="fusos">
-                {Intl.supportedValuesOf('timeZone')
-                  .filter((f) => f.startsWith('America/'))
-                  .map((f) => <option key={f} value={f} />)}
-              </datalist>
             </Campo>
+            {listaDeFusos}
           </div>
           <Marcador rotulo="Permite encaixe (ainda sem efeito)" {...campo('permiteEncaixe')} />
         </Secao>

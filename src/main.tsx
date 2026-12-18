@@ -23,7 +23,7 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={cache}>
       <BrowserRouter>
         <App />
-        <Toaster theme="light" richColors />
+        <Toaster richColors />
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,

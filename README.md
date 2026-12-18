@@ -40,6 +40,14 @@ src/
   lib/         datas, formatos e validações
 ```
 
+## Visual
+
+As cores são tokens em `src/index.css`, nos temas claro e escuro. Para trocar a cor da marca, altere o matiz (último número) de `primary`, `ring` e `sidebar-*`. O tema segue o sistema, com um botão para fixar claro ou escuro.
+
+## Skills do Claude Code
+
+Em `.claude/skills/` há cópias de duas skills de terceiros (licença MIT): `vercel-react-best-practices` ([vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)) e `tailwind-design-system` ([wshobson/agents](https://github.com/wshobson/agents)). Elas não se atualizam sozinhas.
+
 ## Publicação
 
 A API **não tem CORS**. O proxy do Vite resolve só em desenvolvimento. Em produção, escolha um:

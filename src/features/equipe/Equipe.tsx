@@ -6,9 +6,10 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 import { profissionais } from '@/api/endpoints'
 import { useEhDono, useSessao } from '@/auth/useSessao'
-import { Aviso, Campo, Confirmar, Estado, Titulo } from '@/components/comum'
+import { Aviso, Campo, Estado, Titulo } from '@/components/comum'
+import { Confirmar } from '@/components/Confirmar'
 import { Janela } from '@/components/Janela'
-import { Badge } from '@/components/ui/badge'
+import { Situacao } from '@/components/Situacao'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -86,7 +87,7 @@ export function Equipe() {
                   {p.nome} {p.profissionalId === euId && <span className="text-muted-foreground">(você)</span>}
                 </TableCell>
                 <TableCell>
-                  <Badge variant={p.ativo ? 'secondary' : 'outline'}>{p.ativo ? 'Ativo' : 'Desativado'}</Badge>
+                  <Situacao de="profissional" valor={p.ativo ? 'Ativo' : 'Desativado'} />
                 </TableCell>
                 {dono && (
                   <TableCell className="text-right">

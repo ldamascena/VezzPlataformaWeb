@@ -1,9 +1,5 @@
-import type { ComponentProps, ReactNode } from 'react'
+import { cloneElement, useId, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
-  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -20,16 +16,29 @@ export function Titulo({ children, acoes }: { children: ReactNode; acoes?: React
 
 export function Campo({
   rotulo, erro, ajuda, children, className,
-}: { rotulo: string; erro?: string; ajuda?: string; children: ReactNode; className?: string }) {
+}: {
+  rotulo: string
+  erro?: string
+  ajuda?: string
+  /** Um único controle (input, select ou textarea). */
+  children: ReactElement<ComponentProps<'input'>>
+  className?: string
+}) {
+  const id = useId()
+  const descricoes = [ajuda && `${id}-ajuda`, erro && `${id}-erro`].filter(Boolean).join(' ')
+  const controle = cloneElement(children, {
+    'aria-invalid': erro ? true : undefined,
+    'aria-describedby': descricoes || undefined,
+  })
   return (
     <div className={cn('space-y-1', className)}>
       {/* O controle fica dentro do rótulo, o que associa os dois sem precisar de ids. */}
       <Label className="flex flex-col items-stretch gap-1.5">
         <span>{rotulo}</span>
-        {children}
+        {controle}
       </Label>
-      {ajuda && <p className="text-muted-foreground text-xs">{ajuda}</p>}
-      {erro && <p className="text-destructive text-xs" role="alert">{erro}</p>}
+      {ajuda && <p id={`${id}-ajuda`} className="text-muted-foreground text-xs">{ajuda}</p>}
+      {erro && <p id={`${id}-erro`} className="text-destructive text-xs" role="alert">{erro}</p>}
     </div>
   )
 }
@@ -39,6 +48,8 @@ export function Selecao({ className, ...props }: ComponentProps<'select'>) {
     <select
       className={cn(
         'border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-8 w-full rounded-lg border px-2 text-sm outline-none focus-visible:ring-3',
+        'disabled:bg-input/50 disabled:cursor-not-allowed disabled:opacity-50',
+        'aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:ring-3',
         className,
       )}
       {...props}
@@ -95,34 +106,5 @@ export function Paginacao({
         Próxima
       </Button>
     </div>
-  )
-}
-
-export function Confirmar({
-  rotulo, titulo, descricao, aoConfirmar, variante = 'outline', desabilitado,
-}: {
-  rotulo: string
-  titulo: string
-  descricao: string
-  aoConfirmar: () => void
-  variante?: 'outline' | 'destructive' | 'ghost' | 'default'
-  desabilitado?: boolean
-}) {
-  return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant={variante} size="sm" disabled={desabilitado}>{rotulo}</Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{titulo}</AlertDialogTitle>
-          <AlertDialogDescription>{descricao}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Voltar</AlertDialogCancel>
-          <AlertDialogAction onClick={aoConfirmar}>Confirmar</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   )
 }

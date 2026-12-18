@@ -4,14 +4,24 @@ export const FUSO_PADRAO = 'America/Sao_Paulo'
 /** A API envia UTC; garante o "Z" caso venha sem fuso. */
 export const lerData = (iso: string) => new Date(/(Z|[+-]\d{2}:\d{2})$/.test(iso) ? iso : `${iso}Z`)
 
+// Criar um formatador é caro: cada combinação é criada uma vez só.
+const formatadores = new Map<string, Intl.DateTimeFormat>()
+
+function formatador(idioma: string, opcoes: Intl.DateTimeFormatOptions) {
+  const chave = idioma + JSON.stringify(opcoes)
+  let existente = formatadores.get(chave)
+  if (!existente) formatadores.set(chave, (existente = new Intl.DateTimeFormat(idioma, opcoes)))
+  return existente
+}
+
 function partes(data: Date, fuso: string) {
-  const formatador = new Intl.DateTimeFormat('en-CA', {
+  const formato = formatador('en-CA', {
     timeZone: fuso,
     year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', second: '2-digit',
     hourCycle: 'h23',
   })
-  return Object.fromEntries(formatador.formatToParts(data).map((p) => [p.type, p.value]))
+  return Object.fromEntries(formato.formatToParts(data).map((p) => [p.type, p.value]))
 }
 
 /** Dia (yyyy-MM-dd) e hora (HH:mm) de um instante no fuso informado. */
@@ -46,7 +56,7 @@ export function inicioDaSemana(dia: string) {
 }
 
 export const formatarDia = (dia: string, opcoes: Intl.DateTimeFormatOptions = {}) =>
-  new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', ...opcoes }).format(new Date(`${dia}T12:00:00Z`))
+  formatador('pt-BR', { timeZone: 'UTC', ...opcoes }).format(new Date(`${dia}T12:00:00Z`))
 
 export const formatarDataHora = (iso: string, fuso: string) =>
-  new Intl.DateTimeFormat('pt-BR', { timeZone: fuso, dateStyle: 'short', timeStyle: 'short' }).format(lerData(iso))
+  formatador('pt-BR', { timeZone: fuso, dateStyle: 'short', timeStyle: 'short' }).format(lerData(iso))

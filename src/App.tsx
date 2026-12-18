@@ -1,17 +1,20 @@
+import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { Login } from '@/auth/Login'
 import { Protegida, useControleDeSessao } from '@/auth/Protegida'
 import { Layout } from '@/components/Layout'
-import { EmpresaDetalhe } from '@/features/admin/EmpresaDetalhe'
-import { Empresas } from '@/features/admin/Empresas'
-import { NovaEmpresa } from '@/features/admin/NovaEmpresa'
-import { Agenda } from '@/features/agenda/Agenda'
-import { Clientes } from '@/features/clientes/Clientes'
-import { Configuracoes } from '@/features/configuracoes/Configuracoes'
-import { MinhaEmpresa } from '@/features/empresa/MinhaEmpresa'
-import { Equipe } from '@/features/equipe/Equipe'
-import { Pedidos } from '@/features/pedidos/Pedidos'
-import { Servicos } from '@/features/servicos/Servicos'
+import { telas } from './rotas'
+
+const Empresas = lazy(() => telas['/admin/empresas']().then((m) => ({ default: m.Empresas })))
+const NovaEmpresa = lazy(() => telas['/admin/empresas/nova']().then((m) => ({ default: m.NovaEmpresa })))
+const EmpresaDetalhe = lazy(() => telas['/admin/empresas/:empresaId']().then((m) => ({ default: m.EmpresaDetalhe })))
+const Agenda = lazy(() => telas['/agenda']().then((m) => ({ default: m.Agenda })))
+const Pedidos = lazy(() => telas['/pedidos']().then((m) => ({ default: m.Pedidos })))
+const Clientes = lazy(() => telas['/clientes']().then((m) => ({ default: m.Clientes })))
+const Servicos = lazy(() => telas['/servicos']().then((m) => ({ default: m.Servicos })))
+const Equipe = lazy(() => telas['/equipe']().then((m) => ({ default: m.Equipe })))
+const Configuracoes = lazy(() => telas['/configuracoes']().then((m) => ({ default: m.Configuracoes })))
+const MinhaEmpresa = lazy(() => telas['/empresa']().then((m) => ({ default: m.MinhaEmpresa })))
 
 export default function App() {
   useControleDeSessao()

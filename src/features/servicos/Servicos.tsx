@@ -7,9 +7,10 @@ import { z } from 'zod'
 import { servicos } from '@/api/endpoints'
 import type { Segmento, Servico } from '@/api/types'
 import { useEhDono } from '@/auth/useSessao'
-import { Aviso, Campo, Confirmar, Estado, Marcador, Paginacao, Selecao, Titulo } from '@/components/comum'
+import { Aviso, Campo, Estado, Marcador, Paginacao, Selecao, Titulo } from '@/components/comum'
+import { Confirmar } from '@/components/Confirmar'
 import { Janela } from '@/components/Janela'
-import { Badge } from '@/components/ui/badge'
+import { Situacao } from '@/components/Situacao'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -139,7 +140,7 @@ export function Servicos() {
                 <TableCell>{moeda(s.preco)}</TableCell>
                 <TableCell>{s.duracaoMinutos} min</TableCell>
                 <TableCell>
-                  <Badge variant={s.ativo ? 'secondary' : 'outline'}>{s.ativo ? 'Ativo' : 'Inativo'}</Badge>
+                  <Situacao de="servico" valor={s.ativo ? 'Ativo' : 'Inativo'} />
                 </TableCell>
                 {dono && (
                   <TableCell className="space-x-2 text-right">

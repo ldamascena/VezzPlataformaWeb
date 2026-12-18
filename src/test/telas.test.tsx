@@ -1,10 +1,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, configure, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
 import { sessaoStore } from '@/auth/session'
+
+// As telas são carregadas sob demanda: a primeira importação demora mais.
+configure({ asyncUtilTimeout: 10_000 })
 
 const jwt = (role: string) => `x.${btoa(JSON.stringify({ sub: '1', role, email: 'ana@salao.com' }))}.y`
 const futuro = new Date(Date.now() + 3_600_000).toISOString()
@@ -61,7 +64,7 @@ afterEach(() => {
   sessaoStore.sair()
 })
 
-describe('navegação por perfil', () => {
+describe('navegação por perfil', { timeout: 30_000 }, () => {
   it('sem sessão, vai para o login', () => {
     simular('Dono')
     abrir('/agenda')
