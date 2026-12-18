@@ -16,13 +16,14 @@ import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
 import { useAcao } from '@/components/useAcao'
+import { useMinhaEmpresa } from '@/features/empresa/useMinhaEmpresa'
 import { aplicarErros } from '@/lib/erros-formulario'
 import { moeda, SEGMENTOS } from '@/lib/formatos'
 import * as v from '@/lib/validacao'
 
 const esquema = z.object({
   nome: v.nome,
-  segmento: z.enum(['Barbearia', 'ManicurePedicure', 'Estetica']),
+  segmento: z.enum(Object.keys(SEGMENTOS) as [Segmento, ...Segmento[]]),
   preco: z
     .string()
     .refine(
@@ -37,14 +38,18 @@ const esquema = z.object({
   ativo: z.boolean(),
 })
 
-function Formulario({ servico, aoFechar }: { servico: Servico | null; aoFechar: () => void }) {
+function Formulario({
+  servico, segmentos, aoFechar,
+}: { servico: Servico | null; segmentos: Segmento[]; aoFechar: () => void }) {
+  // Os ramos da empresa, mais o que o serviço já usa.
+  const opcoes = servico && !segmentos.includes(servico.segmento) ? [...segmentos, servico.segmento] : segmentos
   const cache = useQueryClient()
   const [falha, setFalha] = useState<string | null>(null)
   const form = useForm({
     resolver: zodResolver(esquema),
     defaultValues: {
       nome: servico?.nome ?? '',
-      segmento: (servico?.segmento ?? 'Barbearia') as Segmento,
+      segmento: servico?.segmento ?? opcoes[0],
       preco: servico ? String(servico.preco).replace('.', ',') : '',
       duracaoMinutos: String(servico?.duracaoMinutos ?? 30),
       descricao: servico?.descricao ?? '',
@@ -79,7 +84,7 @@ function Formulario({ servico, aoFechar }: { servico: Servico | null; aoFechar: 
         <Campo rotulo="Nome" erro={e.nome?.message}><Input {...form.register('nome')} /></Campo>
         <Campo rotulo="Segmento" erro={e.segmento?.message}>
           <Selecao {...form.register('segmento')}>
-            {Object.entries(SEGMENTOS).map(([valor, rotulo]) => <option key={valor} value={valor}>{rotulo}</option>)}
+            {opcoes.map((valor) => <option key={valor} value={valor}>{SEGMENTOS[valor]}</option>)}
           </Selecao>
         </Campo>
         <div className="grid grid-cols-2 gap-4">
@@ -103,6 +108,9 @@ function Formulario({ servico, aoFechar }: { servico: Servico | null; aoFechar: 
 
 export function Servicos() {
   const dono = useEhDono()
+  const empresa = useMinhaEmpresa()
+  // Se a empresa não puder ser lida, oferece todos os ramos.
+  const segmentos = empresa.data?.segmentos ?? (Object.keys(SEGMENTOS) as Segmento[])
   const [pagina, setPagina] = useState(1)
   // undefined: fechado; null: novo.
   const [editando, setEditando] = useState<Servico | null | undefined>(undefined)
@@ -160,7 +168,9 @@ export function Servicos() {
         </Table>
         {dados && <Paginacao pagina={pagina} tamanho={dados.tamanho} total={dados.total} aoMudar={setPagina} />}
       </Estado>
-      {editando !== undefined && <Formulario servico={editando} aoFechar={() => setEditando(undefined)} />}
+      {editando !== undefined && !empresa.isPending && (
+        <Formulario servico={editando} segmentos={segmentos} aoFechar={() => setEditando(undefined)} />
+      )}
     </>
   )
 }

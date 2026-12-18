@@ -6,7 +6,7 @@ import { FUSO_PADRAO, noFuso } from '@/lib/datas'
 export const useConfiguracao = () =>
   useQuery({ queryKey: ['configuracao'], queryFn: minhaEmpresa.configuracao })
 
-/** Fuso do salão. `undefined` enquanto carrega, para não mostrar horários errados. */
+/** Fuso do estabelecimento. `undefined` enquanto carrega, para não mostrar horários errados. */
 export function useFuso() {
   const consulta = useConfiguracao()
   if (consulta.data) return consulta.data.agendamento.fusoHorario ?? FUSO_PADRAO
@@ -25,7 +25,7 @@ export function useProfissionais() {
   }
 }
 
-/** Dia atual no fuso do salão, atualizado se a tela ficar aberta na virada do dia. */
+/** Dia atual no fuso do estabelecimento, atualizado se a tela ficar aberta na virada do dia. */
 export const useHoje = (fuso: string) => useSyncExternalStore(acompanharRelogio, () => noFuso(new Date(), fuso).dia)
 
 function acompanharRelogio(avisar: () => void) {

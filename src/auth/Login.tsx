@@ -5,6 +5,7 @@ import { Navigate } from 'react-router'
 import { z } from 'zod'
 import { auth } from '@/api/endpoints'
 import { Aviso, Campo } from '@/components/comum'
+import { Logo } from '@/components/Logo'
 import { SeletorTema } from '@/components/SeletorTema'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -41,14 +42,16 @@ export function Login() {
 
   return (
     <div className="bg-muted flex min-h-screen flex-col items-center justify-center gap-4 p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-2xl">Vezz</CardTitle>
-          <CardDescription>Acesso do salão e da plataforma</CardDescription>
+      <Card className="w-full max-w-sm text-center">
+        <CardHeader className="justify-items-center">
+          <CardTitle>
+            <h1><Logo className="text-3xl" /></h1>
+          </CardTitle>
+          <CardDescription>Pedidos e agendamentos</CardDescription>
         </CardHeader>
         <CardContent>
           <Aviso erro>{falha ?? sessaoStore.motivoSaida()}</Aviso>
-          <form onSubmit={entrar} className="space-y-4" noValidate>
+          <form onSubmit={entrar} className="space-y-4 text-left" noValidate>
             <Campo rotulo="E-mail" erro={errors.email?.message}>
               <Input type="email" autoComplete="username" {...form.register('email')} />
             </Campo>

@@ -80,7 +80,7 @@ describe('documentos e telefone', () => {
 })
 
 describe('datas', () => {
-  it('converte entre o fuso do salão e UTC', () => {
+  it('converte entre o fuso do estabelecimento e UTC', () => {
     expect(paraUtc('2026-12-05', '09:00', 'America/Sao_Paulo').toISOString()).toBe('2026-12-05T12:00:00.000Z')
     expect(paraUtc('2026-12-05', '09:00', 'America/Manaus').toISOString()).toBe('2026-12-05T13:00:00.000Z')
     expect(noFuso('2026-12-06T01:00:00Z', 'America/Sao_Paulo')).toEqual({ dia: '2026-12-05', hora: '22:00' })

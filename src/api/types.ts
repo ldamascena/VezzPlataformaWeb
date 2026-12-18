@@ -1,6 +1,8 @@
 // Espelha os requests e responses de VezzPlataformaApi (src/Vezz.Api/Features).
 
-export type Segmento = 'Barbearia' | 'ManicurePedicure' | 'Estetica'
+export type Segmento =
+  | 'Barbearia' | 'ManicurePedicure' | 'Estetica' | 'Saude' | 'Alimentacao'
+  | 'Automotivo' | 'Pet' | 'Educacao' | 'Outros'
 export type StatusEmpresa = 'Ativa' | 'Suspensa'
 export type TipoPessoa = 'Fisica' | 'Juridica'
 export type StatusPedido = 'Pendente' | 'Aceito' | 'Recusado' | 'Cancelado'

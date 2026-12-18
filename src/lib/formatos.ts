@@ -24,7 +24,18 @@ export const SEGMENTOS: Record<Segmento, string> = {
   Barbearia: 'Barbearia',
   ManicurePedicure: 'Manicure e pedicure',
   Estetica: 'Estética',
+  Saude: 'Saúde',
+  Alimentacao: 'Alimentação',
+  Automotivo: 'Automotivo',
+  Pet: 'Pet',
+  Educacao: 'Educação',
+  Outros: 'Outros',
 }
+
+/** Ramos em que faz sentido registrar alergias do cliente. */
+export const SEGMENTOS_COM_ALERGIAS: ReadonlySet<Segmento> = new Set<Segmento>([
+  'Barbearia', 'ManicurePedicure', 'Estetica', 'Saude', 'Alimentacao',
+])
 
 export const STATUS_AGENDAMENTO: Record<StatusAgendamento, string> = {
   Marcado: 'Marcado',

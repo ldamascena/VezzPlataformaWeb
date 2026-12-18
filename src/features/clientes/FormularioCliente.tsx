@@ -10,7 +10,9 @@ import { Aviso, Campo, Marcador } from '@/components/comum'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { useMinhaEmpresa } from '@/features/empresa/useMinhaEmpresa'
 import { aplicarErros } from '@/lib/erros-formulario'
+import { SEGMENTOS_COM_ALERGIAS } from '@/lib/formatos'
 import * as v from '@/lib/validacao'
 
 const texto = z.string().max(500, 'Máximo de 500 caracteres.')
@@ -41,6 +43,10 @@ export function FormularioCliente({ cliente, aoSalvar }: { cliente: Cliente | nu
     },
   })
   const { errors: e, isSubmitting } = form.formState
+  const empresa = useMinhaEmpresa()
+  // Escondidos, os campos continuam no formulário: o PUT não apaga o que já está gravado.
+  const pedeAlergias =
+    !!cliente?.alergias || !!empresa.data?.segmentos.some((s) => SEGMENTOS_COM_ALERGIAS.has(s))
 
   const salvar = form.handleSubmit(async (d) => {
     setFalha(null)
@@ -79,17 +85,21 @@ export function FormularioCliente({ cliente, aoSalvar }: { cliente: Cliente | nu
         </Campo>
       </div>
       <Campo rotulo="Observações" erro={e.observacoes?.message}><Textarea {...form.register('observacoes')} /></Campo>
-      <Campo
-        rotulo="Alergias"
-        ajuda="Dado de saúde: só pode ser gravado com o consentimento do cliente."
-        erro={e.alergias?.message}
-      >
-        <Textarea {...form.register('alergias')} />
-      </Campo>
-      <Marcador
-        rotulo="Cliente consentiu com o registro de dados de saúde"
-        {...form.register('consentimentoDadosSaude')}
-      />
+      {pedeAlergias && (
+        <>
+          <Campo
+            rotulo="Alergias"
+            ajuda="Dado de saúde: só pode ser gravado com o consentimento do cliente."
+            erro={e.alergias?.message}
+          >
+            <Textarea {...form.register('alergias')} />
+          </Campo>
+          <Marcador
+            rotulo="Cliente consentiu com o registro de dados de saúde"
+            {...form.register('consentimentoDadosSaude')}
+          />
+        </>
+      )}
       <Aviso erro>{falha}</Aviso>
       <Button type="submit" disabled={isSubmitting}>Salvar</Button>
     </form>

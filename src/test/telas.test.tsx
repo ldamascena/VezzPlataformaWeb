@@ -9,7 +9,7 @@ import { sessaoStore } from '@/auth/session'
 // As telas são carregadas sob demanda: a primeira importação demora mais.
 configure({ asyncUtilTimeout: 10_000 })
 
-const jwt = (role: string) => `x.${btoa(JSON.stringify({ sub: '1', role, email: 'ana@salao.com' }))}.y`
+const jwt = (role: string) => `x.${btoa(JSON.stringify({ sub: '1', role, email: 'ana@empresa.com' }))}.y`
 const futuro = new Date(Date.now() + 3_600_000).toISOString()
 
 /** API simulada: responde pelo caminho, sem a query. */
@@ -54,7 +54,7 @@ function abrir(caminho: string) {
 }
 
 async function entrar(usuario: ReturnType<typeof abrir>) {
-  await usuario.type(screen.getByLabelText('E-mail'), 'ana@salao.com')
+  await usuario.type(screen.getByLabelText('E-mail'), 'ana@empresa.com')
   await usuario.type(screen.getByLabelText('Senha'), 'senha-de-teste')
   await usuario.click(screen.getByRole('button', { name: 'Entrar' }))
 }

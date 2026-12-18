@@ -90,7 +90,7 @@ export function Clientes() {
               <TableRow key={c.clienteId}>
                 <TableCell className="font-medium">{c.nome}</TableCell>
                 <TableCell>{telefone(c.telefone)}</TableCell>
-                <TableCell><Badge variant="outline">{c.veioDoApp ? 'Aplicativo' : 'Salão'}</Badge></TableCell>
+                <TableCell><Badge variant="outline">{c.veioDoApp ? 'Aplicativo' : 'Balcão'}</Badge></TableCell>
                 <TableCell className="space-x-2 text-right">
                   <Button variant="outline" size="sm" onClick={() => setEditando(c.clienteId)}>Editar</Button>
                   {dono && (

@@ -35,7 +35,7 @@ function deslocamento(instante: number, fuso: string) {
   return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - instante
 }
 
-/** Converte dia e hora do salão para o instante em UTC. */
+/** Converte dia e hora do estabelecimento para o instante em UTC. */
 export function paraUtc(dia: string, hora: string, fuso: string): Date {
   const local = Date.parse(`${dia}T${hora}:00Z`)
   const estimativa = local - deslocamento(local, fuso)

@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
+import { Logo } from '@/components/Logo'
 import { LimiteDeErro } from '@/components/LimiteDeErro'
 import { SeletorTema } from '@/components/SeletorTema'
 import { Button } from '@/components/ui/button'
@@ -31,7 +32,7 @@ export function Layout() {
   return (
     <div className="min-h-screen md:flex">
       <aside className="bg-sidebar flex flex-col gap-4 border-b p-4 md:sticky md:top-0 md:h-screen md:w-56 md:border-r md:border-b-0">
-        <span className="text-xl font-bold">Vezz</span>
+        <Logo />
         <nav className="flex flex-wrap gap-1 md:flex-col">
           {menu.map(([para, rotulo]) => (
             <NavLink

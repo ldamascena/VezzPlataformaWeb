@@ -1,6 +1,6 @@
 # Vezz Web
 
-Frontend do [VezzPlataformaApi](https://github.com/ldamascena/VezzPlataformaApi): painel do salão (dono e profissionais) e painel da plataforma (administrador).
+Frontend do [VezzPlataformaApi](https://github.com/ldamascena/VezzPlataformaApi): pedidos e agendamentos para estabelecimentos em geral. Tem o painel do estabelecimento (dono e profissionais) e o painel da plataforma (administrador).
 
 React, TypeScript, Vite, Tailwind, shadcn/ui, React Router, TanStack Query, react-hook-form e zod.
 
@@ -69,6 +69,7 @@ O token fica no `sessionStorage` e vale 60 minutos. Como a API não tem refresh 
 - Não há troca nem recuperação de senha.
 - Não há consulta de horários livres: um horário ocupado é recusado ao salvar.
 - Não há painéis nem relatórios.
+- "Pedido" é o pedido de horário para um serviço: não há carrinho, produtos nem entrega.
 - Sinal, cancelamento e encaixe são gravados, mas ainda não têm efeito.
 - Pedidos e agendamentos só trazem o id do cliente; cada nome é buscado à parte, o que conta no limite de 100 requisições por minuto.
-- O app do cliente final ficou fora desta versão: faltam endpoints para listar salões, ver horários livres e cancelar agendamentos.
+- O app do cliente final ficou fora desta versão: faltam endpoints para listar estabelecimentos, ver horários livres e cancelar agendamentos.
