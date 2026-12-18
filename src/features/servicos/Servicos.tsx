@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { servicos } from '@/api/endpoints'
 import type { Segmento, Servico } from '@/api/types'
 import { useEhDono } from '@/auth/useSessao'
-import { Aviso, Campo, Estado, Marcador, Paginacao, Selecao, Titulo } from '@/components/comum'
+import { Aviso, Campo, Estado, InputMascarado, Marcador, Paginacao, Selecao, Titulo } from '@/components/comum'
 import { Confirmar } from '@/components/Confirmar'
 import { Janela } from '@/components/Janela'
 import { Situacao } from '@/components/Situacao'
@@ -19,17 +19,13 @@ import { useAcao } from '@/components/useAcao'
 import { useMinhaEmpresa } from '@/features/empresa/useMinhaEmpresa'
 import { aplicarErros } from '@/lib/erros-formulario'
 import { moeda, SEGMENTOS } from '@/lib/formatos'
+import * as m from '@/lib/mascaras'
 import * as v from '@/lib/validacao'
 
 const esquema = z.object({
   nome: v.nome,
   segmento: z.enum(Object.keys(SEGMENTOS) as [Segmento, ...Segmento[]]),
-  preco: z
-    .string()
-    .refine(
-      (t) => /^\d+([.,]\d{1,2})?$/.test(t.trim()) && Number(t.replace(',', '.')) <= 100_000,
-      'De 0 a 100000, com até 2 casas.',
-    ),
+  preco: z.string().refine((t) => m.paraNumero(t) <= 100_000, 'Informe um preço de até R$ 100.000,00.'),
   duracaoMinutos: z.string().refine((t) => {
     const minutos = Number(t)
     return minutos >= 5 && minutos <= 720 && minutos % 5 === 0
@@ -50,7 +46,7 @@ function Formulario({
     defaultValues: {
       nome: servico?.nome ?? '',
       segmento: servico?.segmento ?? opcoes[0],
-      preco: servico ? String(servico.preco).replace('.', ',') : '',
+      preco: m.dinheiroDe(servico?.preco),
       duracaoMinutos: String(servico?.duracaoMinutos ?? 30),
       descricao: servico?.descricao ?? '',
       ativo: servico?.ativo ?? true,
@@ -63,7 +59,7 @@ function Formulario({
     const dados = {
       nome: d.nome,
       segmento: d.segmento,
-      preco: Number(d.preco.replace(',', '.')),
+      preco: m.paraNumero(d.preco),
       duracaoMinutos: Number(d.duracaoMinutos),
       descricao: v.vazioParaNulo(d.descricao),
     }
@@ -89,7 +85,7 @@ function Formulario({
         </Campo>
         <div className="grid grid-cols-2 gap-4">
           <Campo rotulo="Preço (R$)" erro={e.preco?.message}>
-            <Input inputMode="decimal" {...form.register('preco')} />
+            <InputMascarado inputMode="numeric" placeholder="0,00" mascara={m.dinheiro} {...form.register('preco')} />
           </Campo>
           <Campo rotulo="Duração (minutos)" erro={e.duracaoMinutos?.message}>
             <Input type="number" min={5} max={720} step={5} {...form.register('duracaoMinutos')} />

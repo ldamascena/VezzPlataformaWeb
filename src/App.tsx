@@ -1,9 +1,12 @@
-import { lazy } from 'react'
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { Login } from '@/auth/Login'
 import { Protegida, useControleDeSessao } from '@/auth/Protegida'
-import { Layout } from '@/components/Layout'
-import { telas } from './rotas'
+import { carregarEsqueciSenha, carregarLayout, carregarNaoEncontrada, telas } from './rotas'
+
+const Layout = lazy(() => carregarLayout().then((m) => ({ default: m.Layout })))
+const EsqueciSenha = lazy(() => carregarEsqueciSenha().then((m) => ({ default: m.EsqueciSenha })))
+const NaoEncontrada = lazy(() => carregarNaoEncontrada().then((m) => ({ default: m.NaoEncontrada })))
 
 const Empresas = lazy(() => telas['/admin/empresas']().then((m) => ({ default: m.Empresas })))
 const NovaEmpresa = lazy(() => telas['/admin/empresas/nova']().then((m) => ({ default: m.NovaEmpresa })))
@@ -20,27 +23,31 @@ export default function App() {
   useControleDeSessao()
 
   return (
-    <Routes>
-      <Route path="/entrar" element={<Login />} />
-      <Route element={<Protegida perfis={['AdminPlataforma']} />}>
-        <Route element={<Layout />}>
-          <Route path="/admin/empresas" element={<Empresas />} />
-          <Route path="/admin/empresas/nova" element={<NovaEmpresa />} />
-          <Route path="/admin/empresas/:empresaId" element={<EmpresaDetalhe />} />
+    <Suspense>
+      <Routes>
+        <Route path="/entrar" element={<Login />} />
+        <Route path="/esqueci-senha" element={<EsqueciSenha />} />
+        <Route element={<Protegida perfis={['AdminPlataforma']} />}>
+          <Route element={<Layout />}>
+            <Route path="/admin/empresas" element={<Empresas />} />
+            <Route path="/admin/empresas/nova" element={<NovaEmpresa />} />
+            <Route path="/admin/empresas/:empresaId" element={<EmpresaDetalhe />} />
+          </Route>
         </Route>
-      </Route>
-      <Route element={<Protegida perfis={['Dono', 'Profissional']} />}>
-        <Route element={<Layout />}>
-          <Route path="/agenda" element={<Agenda />} />
-          <Route path="/pedidos" element={<Pedidos />} />
-          <Route path="/clientes" element={<Clientes />} />
-          <Route path="/servicos" element={<Servicos />} />
-          <Route path="/equipe" element={<Equipe />} />
-          <Route path="/configuracoes" element={<Configuracoes />} />
-          <Route path="/empresa" element={<MinhaEmpresa />} />
+        <Route element={<Protegida perfis={['Dono', 'Profissional']} />}>
+          <Route element={<Layout />}>
+            <Route path="/agenda" element={<Agenda />} />
+            <Route path="/pedidos" element={<Pedidos />} />
+            <Route path="/clientes" element={<Clientes />} />
+            <Route path="/servicos" element={<Servicos />} />
+            <Route path="/equipe" element={<Equipe />} />
+            <Route path="/configuracoes" element={<Configuracoes />} />
+            <Route path="/empresa" element={<MinhaEmpresa />} />
+          </Route>
         </Route>
-      </Route>
-      <Route path="*" element={<Navigate to="/entrar" replace />} />
-    </Routes>
+        <Route path="/" element={<Navigate to="/entrar" replace />} />
+        <Route path="*" element={<NaoEncontrada />} />
+      </Routes>
+    </Suspense>
   )
 }

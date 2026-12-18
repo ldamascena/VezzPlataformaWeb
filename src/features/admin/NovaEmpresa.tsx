@@ -6,12 +6,13 @@ import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { empresas } from '@/api/endpoints'
 import type { Segmento } from '@/api/types'
-import { Aviso, Campo, Marcador, Selecao, Titulo } from '@/components/comum'
+import { Aviso, Campo, InputMascarado, Marcador, Selecao, Titulo } from '@/components/comum'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { aplicarErros } from '@/lib/erros-formulario'
 import { SEGMENTOS } from '@/lib/formatos'
+import * as m from '@/lib/mascaras'
 import { EMPRESA_INICIAL, esquemaEmpresa, paraRequest } from './empresa-formulario'
 
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ')
@@ -52,17 +53,21 @@ export function NovaEmpresa() {
       <form onSubmit={salvar} className="max-w-3xl space-y-4" noValidate>
         <Secao titulo="Empresa">
           <Campo rotulo="Tipo de pessoa" erro={e.tipoPessoa?.message}>
-            <Selecao {...campo('tipoPessoa')}>
+            <Selecao {...campo('tipoPessoa', { onChange: () => form.setValue('documento', '') })}>
               <option value="Juridica">Jurídica (CNPJ)</option>
               <option value="Fisica">Física (CPF)</option>
             </Selecao>
           </Campo>
           <Campo rotulo={tipo === 'Fisica' ? 'CPF' : 'CNPJ'} erro={e.documento?.message}>
-            <Input {...campo('documento')} />
+            <InputMascarado
+              mascara={tipo === 'Fisica' ? m.cpf : m.cnpj}
+              placeholder={tipo === 'Fisica' ? '000.000.000-00' : '00.000.000/0000-00'}
+              {...campo('documento')}
+            />
           </Campo>
           <Campo rotulo="Nome fantasia" erro={e.nomeFantasia?.message}><Input {...campo('nomeFantasia')} /></Campo>
           <Campo rotulo="E-mail" erro={e.email?.message}><Input type="email" {...campo('email')} /></Campo>
-          <Campo rotulo="Telefone com DDD" erro={e.telefone?.message}><Input type="tel" {...campo('telefone')} /></Campo>
+          <Campo rotulo="Telefone com DDD" erro={e.telefone?.message}><InputMascarado type="tel" mascara={m.telefone} {...campo('telefone')} /></Campo>
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-medium">Segmentos</legend>
             {Object.entries(SEGMENTOS).map(([valor, rotulo]) => (
@@ -96,13 +101,13 @@ export function NovaEmpresa() {
               <Input {...campo('pessoaJuridica.responsavelNome')} />
             </Campo>
             <Campo rotulo="CPF do responsável" erro={e.pessoaJuridica?.responsavelCpf?.message}>
-              <Input {...campo('pessoaJuridica.responsavelCpf')} />
+              <InputMascarado inputMode="numeric" mascara={m.cpf} {...campo('pessoaJuridica.responsavelCpf')} />
             </Campo>
           </Secao>
         )}
 
         <Secao titulo="Endereço">
-          <Campo rotulo="CEP" erro={e.endereco?.cep?.message}><Input {...campo('endereco.cep')} /></Campo>
+          <Campo rotulo="CEP" erro={e.endereco?.cep?.message}><InputMascarado inputMode="numeric" mascara={m.cep} {...campo('endereco.cep')} /></Campo>
           <Campo rotulo="Logradouro" erro={e.endereco?.logradouro?.message}>
             <Input {...campo('endereco.logradouro')} />
           </Campo>

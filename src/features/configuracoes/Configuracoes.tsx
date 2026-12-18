@@ -6,13 +6,14 @@ import { toast } from 'sonner'
 import { minhaEmpresa } from '@/api/endpoints'
 import type { Configuracao } from '@/api/types'
 import { useEhDono } from '@/auth/useSessao'
-import { Aviso, Campo, Estado, Marcador, Selecao, Titulo } from '@/components/comum'
+import { Aviso, Campo, Estado, InputMascarado, Marcador, Selecao, Titulo } from '@/components/comum'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { useConfiguracao } from '@/features/agenda/dados'
 import { aplicarErros } from '@/lib/erros-formulario'
 import { DIAS } from '@/lib/formatos'
+import { dinheiro } from '@/lib/mascaras'
 import { esquemaConfiguracao, paraConfiguracao, paraFormulario } from './configuracao-formulario'
 
 // Lista fixa: montada uma vez, não a cada tecla digitada no formulário.
@@ -42,7 +43,10 @@ function Formulario({ configuracao }: { configuracao: Configuracao }) {
   const [falha, setFalha] = useState<string | null>(null)
   const form = useForm({ resolver: zodResolver(esquemaConfiguracao), defaultValues: paraFormulario(configuracao) })
   const { errors: e, isSubmitting } = form.formState
-  const [sinalAtivo, horarios] = useWatch({ control: form.control, name: ['sinalAtivo', 'horarios'] })
+  const [sinalAtivo, sinalTipo, horarios] = useWatch({
+    control: form.control,
+    name: ['sinalAtivo', 'sinalTipo', 'horarios'],
+  })
   const campo = form.register
 
   const salvar = form.handleSubmit(async (dados) => {
@@ -115,8 +119,8 @@ function Formulario({ configuracao }: { configuracao: Configuracao }) {
                   <option value="ValorFixo">Valor fixo (R$)</option>
                 </Selecao>
               </Campo>
-              <Campo rotulo="Valor" erro={e.sinalValor?.message}>
-                <Input inputMode="decimal" {...campo('sinalValor')} />
+              <Campo rotulo={sinalTipo === 'Percentual' ? 'Valor (%)' : 'Valor (R$)'} erro={e.sinalValor?.message}>
+                <InputMascarado inputMode="numeric" placeholder="0,00" mascara={dinheiro} {...campo('sinalValor')} />
               </Campo>
             </div>
           )}

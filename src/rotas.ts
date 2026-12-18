@@ -12,6 +12,11 @@ export const telas = {
   '/empresa': () => import('@/features/empresa/MinhaEmpresa'),
 }
 
+// Moldura com o menu e páginas pouco visitadas: fora do pacote inicial, que fica com o login.
+export const carregarLayout = () => import('@/components/Layout')
+export const carregarEsqueciSenha = () => import('@/auth/EsqueciSenha')
+export const carregarNaoEncontrada = () => import('@/features/erros/NaoEncontrada')
+
 /** Adianta o download quando o usuário mostra que vai abrir a tela. */
 export function preCarregar(caminho: string) {
   void telas[caminho as keyof typeof telas]?.().catch(() => {})

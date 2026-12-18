@@ -153,3 +153,23 @@
     @apply font-sans;
     }
 }
+/* Barra que esvazia no aviso de entrada e saída (components/AvisoProgresso.tsx).
+   Pausa junto com o sonner, que para de contar o tempo enquanto o mouse está sobre os avisos. */
+@keyframes aviso-esvaziar {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@layer components {
+  .aviso-barra {
+    animation: aviso-esvaziar linear forwards;
+  }
+  [data-sonner-toaster]:hover .aviso-barra {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aviso-barra {
+      animation: none;
+    }
+  }
+}

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { Configuracao, TipoSinal } from '@/api/types'
 import { FUSO_PADRAO } from '@/lib/datas'
 import { DIAS } from '@/lib/formatos'
+import { dinheiroDe, paraNumero } from '@/lib/mascaras'
 
 const inteiroOpcional = (minimo: number, maximo: number) =>
   z.string().refine(
@@ -38,8 +39,8 @@ export const esquemaConfiguracao = z
     const erro = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message })
 
     if (d.sinalAtivo) {
-      const valor = Number(d.sinalValor.replace(',', '.'))
-      if (!/^\d+([.,]\d{1,2})?$/.test(d.sinalValor.trim()) || valor <= 0 || valor > 100_000)
+      const valor = paraNumero(d.sinalValor)
+      if (!(valor > 0) || valor > 100_000)
         erro(['sinalValor'], 'Informe um valor maior que zero, com até 2 casas.')
       else if (d.sinalTipo === 'Percentual' && (valor < 1 || valor > 100))
         erro(['sinalValor'], 'Percentual de 1 a 100.')
@@ -72,7 +73,7 @@ export function paraFormulario(c: Configuracao): FormularioConfiguracao {
     aceitaAgendamentoOnline: c.aceitaAgendamentoOnline,
     sinalAtivo: c.sinal.ativo,
     sinalTipo: (c.sinal.tipo ?? 'Percentual') as TipoSinal,
-    sinalValor: texto(c.sinal.valor).replace('.', ','),
+    sinalValor: dinheiroDe(c.sinal.valor),
     antecedenciaMinimaHoras: texto(c.agendamento.antecedenciaMinimaHoras),
     antecedenciaMaximaDias: texto(c.agendamento.antecedenciaMaximaDias),
     permiteEncaixe: c.agendamento.permiteEncaixe,
@@ -99,7 +100,7 @@ export function paraConfiguracao(d: FormularioConfiguracao): Configuracao {
     emiteNotaFiscal: d.emiteNotaFiscal,
     aceitaAgendamentoOnline: d.aceitaAgendamentoOnline,
     sinal: d.sinalAtivo
-      ? { ativo: true, tipo: d.sinalTipo, valor: Number(d.sinalValor.replace(',', '.')) }
+      ? { ativo: true, tipo: d.sinalTipo, valor: paraNumero(d.sinalValor) }
       : { ativo: false },
     agendamento: {
       antecedenciaMinimaHoras: numero(d.antecedenciaMinimaHoras),

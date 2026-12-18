@@ -1,6 +1,7 @@
 import { cloneElement, useId, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
@@ -40,6 +41,21 @@ export function Campo({
       {ajuda && <p id={`${id}-ajuda`} className="text-muted-foreground text-xs">{ajuda}</p>}
       {erro && <p id={`${id}-erro`} className="text-destructive text-xs" role="alert">{erro}</p>}
     </div>
+  )
+}
+
+/** Input que formata o texto enquanto se digita. Funciona com form.register. */
+export function InputMascarado({
+  mascara, onChange, ...props
+}: ComponentProps<typeof Input> & { mascara: (texto: string) => string }) {
+  return (
+    <Input
+      {...props}
+      onChange={(evento) => {
+        evento.target.value = mascara(evento.target.value)
+        onChange?.(evento)
+      }}
+    />
   )
 }
 

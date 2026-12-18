@@ -6,13 +6,14 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 import { clientes } from '@/api/endpoints'
 import type { Cliente } from '@/api/types'
-import { Aviso, Campo, Marcador } from '@/components/comum'
+import { Aviso, Campo, InputMascarado, Marcador } from '@/components/comum'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useMinhaEmpresa } from '@/features/empresa/useMinhaEmpresa'
 import { aplicarErros } from '@/lib/erros-formulario'
 import { SEGMENTOS_COM_ALERGIAS } from '@/lib/formatos'
+import * as m from '@/lib/mascaras'
 import * as v from '@/lib/validacao'
 
 const texto = z.string().max(500, 'Máximo de 500 caracteres.')
@@ -34,7 +35,7 @@ export function FormularioCliente({ cliente, aoSalvar }: { cliente: Cliente | nu
     resolver: zodResolver(esquema),
     defaultValues: {
       nome: cliente?.nome ?? '',
-      telefone: cliente?.telefone ?? '',
+      telefone: m.telefone(cliente?.telefone ?? ''),
       email: cliente?.email ?? '',
       dataNascimento: cliente?.dataNascimento ?? '',
       observacoes: cliente?.observacoes ?? '',
@@ -74,7 +75,7 @@ export function FormularioCliente({ cliente, aoSalvar }: { cliente: Cliente | nu
     <form onSubmit={salvar} className="space-y-4" noValidate>
       <Campo rotulo="Nome" erro={e.nome?.message}><Input {...form.register('nome')} /></Campo>
       <Campo rotulo="Telefone com DDD" erro={e.telefone?.message}>
-        <Input type="tel" {...form.register('telefone')} />
+        <InputMascarado type="tel" mascara={m.telefone} {...form.register('telefone')} />
       </Campo>
       <div className="grid gap-4 sm:grid-cols-2">
         <Campo rotulo="E-mail (opcional)" erro={e.email?.message}>
