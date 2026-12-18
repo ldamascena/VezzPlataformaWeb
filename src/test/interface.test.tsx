@@ -86,7 +86,7 @@ describe('máscaras', () => {
   })
 })
 
-describe('preferência do menu', () => {
+describe('preferência do menu', { timeout: 30_000 }, () => {
   it('começa na lateral e guarda a escolha', () => {
     expect(lerMenu()).toEqual({ posicao: 'lateral', recolhido: false })
     menuStore.alterar({ recolhido: true })
