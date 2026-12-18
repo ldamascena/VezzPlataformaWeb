@@ -48,6 +48,33 @@ As cores são tokens em `src/index.css`, nos temas claro e escuro. Para trocar a
 
 Em `.claude/skills/` há cópias de duas skills de terceiros (licença MIT): `vercel-react-best-practices` ([vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)) e `tailwind-design-system` ([wshobson/agents](https://github.com/wshobson/agents)). Elas não se atualizam sozinhas.
 
+## Fluxo de trabalho
+
+`develop` e `main` não recebem push direto: tudo entra por PR. O fluxo é o mesmo do VezzPlataformaApi.
+
+### Funcionalidade
+1. Crie a branch a partir da `develop`: `git switch -c feature/minha-mudanca origin/develop`.
+2. Faça os commits e `git push -u origin feature/minha-mudanca`.
+3. A esteira roda as verificações e, se passarem, abre a PR para a `develop`.
+4. Faça o merge.
+
+### Release
+Cada merge na `develop` cria a branch `release/vX.Y.Z`, um release em rascunho e a PR para a `main`. Ele substitui o rascunho anterior, se houver. O merge dessa PR publica a versão.
+
+A versão sobe o último número. Para subir o do meio ou o primeiro, coloque o rótulo `versao:minor` ou `versao:major` na PR da feature antes do merge.
+
+### Correção urgente
+1. Crie a branch a partir da `main`: `git switch -c hotfix/minha-correcao origin/main`.
+2. Faça o push. A esteira abre a PR para a `main`.
+3. O merge publica a versão e abre a PR de volta para a `develop`. Faça o merge dela também.
+
+Se essa volta tiver conflito, resolva em uma branch `feature/` criada da `develop`, juntando a `main` nela.
+
+### O que a esteira verifica
+- `ci / build-e-testes`: `npm ci`, lint, testes e build (com checagem de tipos).
+- `ci / segredos`: procura senhas e chaves no histórico (gitleaks).
+- `ci / pacotes-vulneraveis`: `npm audit`, falhando em vulnerabilidade alta ou crítica.
+
 ## Publicação
 
 A API **não tem CORS**. O proxy do Vite resolve só em desenvolvimento. Em produção, escolha um:
