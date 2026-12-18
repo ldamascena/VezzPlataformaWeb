@@ -1,0 +1,45 @@
+import { useQuery } from '@tanstack/react-query'
+import { Link, useParams } from 'react-router'
+import { empresas } from '@/api/endpoints'
+import { Confirmar, Estado, Titulo } from '@/components/comum'
+import { Button } from '@/components/ui/button'
+import { useAcao } from '@/components/useAcao'
+import { DadosDaEmpresa } from '@/features/empresa/DadosDaEmpresa'
+
+export function EmpresaDetalhe() {
+  const { empresaId = '' } = useParams()
+  const consulta = useQuery({ queryKey: ['empresas', 'detalhe', empresaId], queryFn: () => empresas.obter(empresaId) })
+  const alterar = useAcao((acao: 'suspender' | 'reativar') => empresas.alterarStatus(empresaId, acao), {
+    sucesso: 'Situação atualizada.',
+    atualizar: [['empresas']],
+  })
+  const empresa = consulta.data
+  const suspensa = empresa?.status === 'Suspensa'
+
+  return (
+    <>
+      <Titulo
+        acoes={
+          <>
+            <Button variant="outline" size="sm" asChild><Link to="/admin/empresas">Voltar</Link></Button>
+            {empresa && (
+              <Confirmar
+                rotulo={suspensa ? 'Reativar' : 'Suspender'}
+                variante={suspensa ? 'default' : 'destructive'}
+                titulo={suspensa ? 'Reativar a empresa?' : 'Suspender a empresa?'}
+                descricao={suspensa ? 'A equipe volta a ter acesso.' : 'Toda a equipe perde o acesso até a reativação.'}
+                desabilitado={alterar.isPending}
+                aoConfirmar={() => alterar.mutate(suspensa ? 'reativar' : 'suspender')}
+              />
+            )}
+          </>
+        }
+      >
+        {empresa?.nomeFantasia ?? 'Empresa'}
+      </Titulo>
+      <Estado carregando={consulta.isPending} erro={consulta.error}>
+        {empresa && <DadosDaEmpresa empresa={empresa} />}
+      </Estado>
+    </>
+  )
+}

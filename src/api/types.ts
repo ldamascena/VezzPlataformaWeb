@@ -1,0 +1,193 @@
+// Espelha os requests e responses de VezzPlataformaApi (src/Vezz.Api/Features).
+
+export type Segmento = 'Barbearia' | 'ManicurePedicure' | 'Estetica'
+export type StatusEmpresa = 'Ativa' | 'Suspensa'
+export type TipoPessoa = 'Fisica' | 'Juridica'
+export type StatusPedido = 'Pendente' | 'Aceito' | 'Recusado' | 'Cancelado'
+export type StatusAgendamento = 'Marcado' | 'Concluido' | 'Cancelado' | 'NaoCompareceu'
+export type TipoSinal = 'Percentual' | 'ValorFixo'
+export type DiaSemana =
+  | 'Sunday' | 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday'
+
+export interface Pagina<T> {
+  itens: T[]
+  numero: number
+  tamanho: number
+  total: number
+}
+
+export interface Token {
+  token: string
+  expiraEm: string
+}
+
+export interface Endereco {
+  cep: string
+  logradouro: string
+  numero: string
+  complemento?: string | null
+  bairro: string
+  cidade: string
+  uf: string
+  latitude?: number | null
+  longitude?: number | null
+}
+
+export interface PessoaFisica {
+  nomeCompleto: string
+  dataNascimento?: string | null
+}
+
+export interface PessoaJuridica {
+  razaoSocial: string
+  inscricaoEstadual?: string | null
+  inscricaoMunicipal?: string | null
+  responsavelNome: string
+  responsavelCpf: string
+}
+
+export interface Empresa {
+  empresaId: string
+  tipoPessoa: TipoPessoa
+  nomeFantasia: string
+  documento?: string | null
+  email: string
+  telefone: string
+  segmentos: Segmento[]
+  status: StatusEmpresa
+  criadoEm: string
+  pessoaFisica?: PessoaFisica | null
+  pessoaJuridica?: PessoaJuridica | null
+  endereco?: Endereco | null
+}
+
+export interface CriarEmpresa {
+  tipoPessoa: TipoPessoa
+  nomeFantasia: string
+  documento: string
+  email: string
+  telefone: string
+  segmentos: Segmento[]
+  dono: { nome: string; email: string; senha: string }
+  endereco: Endereco
+  pessoaFisica?: PessoaFisica
+  pessoaJuridica?: PessoaJuridica
+}
+
+export interface Usuario {
+  usuarioId: string
+  nome: string
+  email: string
+  perfil: string
+}
+
+export interface Horario {
+  diaSemana: DiaSemana
+  abre: string
+  fecha: string
+  intervaloInicio?: string | null
+  intervaloFim?: string | null
+}
+
+export interface Configuracao {
+  emiteNotaFiscal: boolean
+  aceitaAgendamentoOnline: boolean
+  sinal: { ativo: boolean; tipo?: TipoSinal | null; valor?: number | null }
+  agendamento: {
+    antecedenciaMinimaHoras?: number | null
+    antecedenciaMaximaDias?: number | null
+    permiteEncaixe: boolean
+    limitePendentesAviso?: number | null
+    fusoHorario?: string | null
+  }
+  cancelamento: { prazoHoras?: number | null; retemSinal: boolean }
+  horarios: Horario[]
+}
+
+export interface Profissional {
+  profissionalId: string
+  nome: string
+  ativo: boolean
+}
+
+export interface ClienteResumo {
+  clienteId: string
+  nome: string
+  telefone: string
+  veioDoApp: boolean
+}
+
+export interface Cliente extends ClienteResumo {
+  email?: string | null
+  dataNascimento?: string | null
+  observacoes?: string | null
+  alergias?: string | null
+  consentimentoSaudeEm?: string | null
+  telefoneVerificado: boolean
+  criadoEm: string
+}
+
+/** Na edição, campo omitido é apagado: envie sempre todos. */
+export interface ClienteDados {
+  nome: string
+  telefone: string
+  email: string | null
+  dataNascimento: string | null
+  observacoes: string | null
+  alergias: string | null
+  consentimentoDadosSaude: boolean
+}
+
+export interface Servico {
+  servicoId: string
+  nome: string
+  descricao?: string | null
+  segmento: Segmento
+  preco: number
+  duracaoMinutos: number
+  ativo: boolean
+}
+
+export interface ServicoDados {
+  nome: string
+  segmento: Segmento
+  preco: number
+  duracaoMinutos: number
+  descricao: string | null
+  ativo?: boolean
+}
+
+export interface Agendamento {
+  agendamentoId: string
+  clienteId: string
+  profissionalId: string
+  servicoId: string
+  pedidoId?: string | null
+  servicoNome: string
+  preco: number
+  inicio: string
+  fim: string
+  status: StatusAgendamento
+}
+
+export interface Pedido {
+  pedidoId: string
+  clienteId: string
+  servicoId: string
+  servicoNome: string
+  preco: number
+  duracaoMinutos: number
+  profissionalId?: string | null
+  inicioDesejado: string
+  observacao?: string | null
+  status: StatusPedido
+  motivoRecusa?: string | null
+  agendamentoId?: string | null
+  criadoEm: string
+}
+
+export interface AvisoPendentes {
+  pendentes: number
+  limite?: number | null
+  ultrapassado: boolean
+}
