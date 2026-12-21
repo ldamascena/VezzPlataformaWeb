@@ -77,12 +77,16 @@ Se essa volta tiver conflito, resolva em uma branch `feature/` criada da `develo
 
 ## Publicação
 
-A API **não tem CORS**. O proxy do Vite resolve só em desenvolvimento. Em produção, escolha um:
+Ambiente de teste no Render, como site estático (plano gratuito), ao lado da API. O `render.yaml` traz o build e as regras de roteamento:
 
-- servir `dist/` e a API na mesma origem, com um proxy reverso encaminhando `/api`;
-- ou adicionar CORS na API.
+- `/api/*` é repassado para a API (`https://vezz-teste.onrender.com`). A API **não tem CORS**; assim o navegador fala só com o site e nada muda nela. É o mesmo papel do proxy do Vite em desenvolvimento.
+- qualquer outro caminho devolve o `index.html`, para `/agenda`, `/clientes`... abrirem ao recarregar a página.
 
-Nos dois casos o servidor precisa devolver `index.html` para as rotas do frontend (`/agenda`, `/clientes`...).
+1. No [Render](https://render.com), use **New > Blueprint** com este repositório. Não há variáveis para preencher.
+2. O site publica a `main` quando as verificações do GitHub passam: o merge da PR de release é o que publica.
+3. Se o endereço da API mudar, ajuste o `destination` da primeira regra no `render.yaml`.
+
+A API gratuita dorme depois de 15 minutos sem uso, e a primeira chamada demora cerca de um minuto; o site estático não dorme.
 
 ## Busca de CEP
 
