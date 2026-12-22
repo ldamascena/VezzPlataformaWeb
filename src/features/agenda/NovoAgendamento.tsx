@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import { agendamentos, clientes, servicos } from '@/api/endpoints'
+import { useSessao } from '@/auth/useSessao'
 import { Aviso, Campo, Estado, Selecao } from '@/components/comum'
 import { Janela } from '@/components/Janela'
 import { Button } from '@/components/ui/button'
@@ -12,13 +13,17 @@ import { useProfissionais } from './dados'
 
 export function NovoAgendamento({ dia, fuso, aoFechar }: { dia: string; fuso: string; aoFechar: () => void }) {
   const cache = useQueryClient()
+  const sessao = useSessao()
+  // O profissional só agenda na própria agenda; o dono escolhe quem atende.
+  const ehProfissional = sessao?.perfil === 'Profissional'
   const { ativos } = useProfissionais()
   const listaClientes = useQuery({ queryKey: ['clientes', 'todos'], queryFn: clientes.todos })
   const listaServicos = useQuery({ queryKey: ['servicos', 'todos'], queryFn: servicos.todos })
 
   const [busca, setBusca] = useState('')
   const [clienteId, setClienteId] = useState('')
-  const [profissionalId, setProfissionalId] = useState('')
+  const [profissionalEscolhido, setProfissionalId] = useState('')
+  const profissionalId = ehProfissional ? (sessao?.usuarioId ?? '') : profissionalEscolhido
   const [servicoId, setServicoId] = useState('')
   const [data, setData] = useState(dia)
   const [hora, setHora] = useState('')
@@ -90,12 +95,14 @@ export function NovoAgendamento({ dia, fuso, aoFechar }: { dia: string; fuso: st
               ))}
             </Selecao>
           </Campo>
-          <Campo rotulo="Profissional">
-            <Selecao value={profissionalId} onChange={(e) => setProfissionalId(e.target.value)}>
-              <option value="">Escolha</option>
-              {ativos.map((p) => <option key={p.profissionalId} value={p.profissionalId}>{p.nome}</option>)}
-            </Selecao>
-          </Campo>
+          {ehProfissional ? null : (
+            <Campo rotulo="Profissional">
+              <Selecao value={profissionalId} onChange={(e) => setProfissionalId(e.target.value)}>
+                <option value="">Escolha</option>
+                {ativos.map((p) => <option key={p.profissionalId} value={p.profissionalId}>{p.nome}</option>)}
+              </Selecao>
+            </Campo>
+          )}
           <div className="grid grid-cols-2 gap-4">
             <Campo rotulo="Data">
               <Input type="date" value={data} onChange={(e) => setData(e.target.value)} />
