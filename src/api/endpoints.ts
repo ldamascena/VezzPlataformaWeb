@@ -68,8 +68,8 @@ export const servicos = {
 export const agendamentos = {
   periodo: (de: string, ate: string, profissionalId?: string) =>
     todas<T.Agendamento>('/minha-empresa/agendamentos', { de, ate, profissionalId }),
-  criar: (dados: { clienteId: string; profissionalId: string; servicoId: string; inicio: string }) =>
-    api<T.Agendamento>('/minha-empresa/agendamentos', { method: 'POST', body: dados }),
+  criar: (dados: { clienteId: string; profissionalId: string; servicoId: string; inicio: string }, idempotencia?: string) =>
+    api<T.Agendamento>('/minha-empresa/agendamentos', { method: 'POST', body: dados, idempotencia }),
   encerrar: (agendamentoId: string, acao: 'concluir' | 'cancelar' | 'nao-compareceu') =>
     api(`/minha-empresa/agendamentos/${id(agendamentoId)}/${acao}`, { method: 'POST' }),
 }

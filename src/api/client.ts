@@ -21,6 +21,8 @@ interface Opcoes {
   query?: Query
   /** Login: um 401 aqui é senha errada, não sessão expirada. */
   anonimo?: boolean
+  /** Repetir o POST com a mesma chave devolve a primeira resposta em vez de criar de novo. */
+  idempotencia?: string
 }
 
 export function montarUrl(caminho: string, query?: Query) {
@@ -56,11 +58,12 @@ export async function lerErro(resposta: Response): Promise<ApiError> {
 }
 
 export async function api<T = void>(caminho: string, opcoes: Opcoes = {}): Promise<T> {
-  const { method = 'GET', body, query, anonimo = false } = opcoes
+  const { method = 'GET', body, query, anonimo = false, idempotencia } = opcoes
   const sessao = anonimo ? null : sessaoStore.obter()
   const headers: Record<string, string> = {}
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   if (sessao) headers.Authorization = `Bearer ${sessao.token}`
+  if (idempotencia) headers['Idempotency-Key'] = idempotencia
 
   let resposta: Response
   try {

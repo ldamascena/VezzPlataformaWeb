@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import { agendamentos, clientes, servicos } from '@/api/endpoints'
 import { useSessao } from '@/auth/useSessao'
@@ -29,6 +29,8 @@ export function NovoAgendamento({ dia, fuso, aoFechar }: { dia: string; fuso: st
   const [hora, setHora] = useState('')
   const [falha, setFalha] = useState<string | null>(null)
   const [salvando, setSalvando] = useState(false)
+  // Mesma chave para o mesmo pedido: repetir o envio não cria um segundo agendamento.
+  const tentativa = useRef<{ corpo: string; chave: string } | null>(null)
 
   // A API só filtra por telefone exato; a busca por nome é feita na lista já carregada.
   const termo = busca.trim().toLocaleLowerCase('pt-BR')
@@ -47,7 +49,10 @@ export function NovoAgendamento({ dia, fuso, aoFechar }: { dia: string; fuso: st
 
     setSalvando(true)
     try {
-      await agendamentos.criar({ clienteId, profissionalId, servicoId, inicio: inicio.toISOString() })
+      const dados = { clienteId, profissionalId, servicoId, inicio: inicio.toISOString() }
+      const corpo = JSON.stringify(dados)
+      if (tentativa.current?.corpo !== corpo) tentativa.current = { corpo, chave: crypto.randomUUID() }
+      await agendamentos.criar(dados, tentativa.current.chave)
       await cache.invalidateQueries({ queryKey: ['agendamentos'] })
       toast.success('Agendamento criado.')
       aoFechar()

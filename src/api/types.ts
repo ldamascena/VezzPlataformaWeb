@@ -170,6 +170,8 @@ export interface Agendamento {
   inicio: string
   fim: string
   status: StatusAgendamento
+  /** Só nas respostas do CRM; nulo se o cliente foi excluído. */
+  clienteNome?: string | null
 }
 
 export interface Pedido {
@@ -186,6 +188,8 @@ export interface Pedido {
   motivoRecusa?: string | null
   agendamentoId?: string | null
   criadoEm: string
+  /** Só nas respostas do CRM; nulo se o cliente foi excluído. */
+  clienteNome?: string | null
 }
 
 export interface AvisoPendentes {
