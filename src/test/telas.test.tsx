@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, configure, render, screen } from '@testing-library/react'
+import { cleanup, configure, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -27,6 +27,7 @@ function simular(perfil: string) {
     },
     '/api/v1/minha-empresa/profissionais': [{ profissionalId: '1', nome: 'Ana', ativo: true }],
     '/api/v1/minha-empresa/agendamentos': { itens: [], numero: 1, tamanho: 100, total: 0 },
+    '/api/v1/minha-empresa/clientes': { itens: [], numero: 1, tamanho: 100, total: 0 },
     '/api/v1/minha-empresa/servicos': {
       itens: [
         { servicoId: 's1', nome: 'Corte', segmento: 'Barbearia', preco: 40, duracaoMinutos: 30, ativo: true },
@@ -95,5 +96,23 @@ describe('navegação por perfil', { timeout: 30_000 }, () => {
     expect(await screen.findByText('Corte')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Novo serviço' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Excluir' })).toBeNull()
+  })
+  it('o dono escolhe o profissional ao criar um agendamento', async () => {
+    simular('Dono')
+    const usuario = abrir('/entrar')
+    await entrar(usuario)
+    await usuario.click(await screen.findByRole('button', { name: 'Novo agendamento' }))
+    const janela = within(await screen.findByRole('dialog'))
+    expect(await janela.findByLabelText('Profissional')).toBeTruthy()
+  })
+
+  it('o profissional agenda só para si: não vê a escolha de profissional', async () => {
+    simular('Profissional')
+    const usuario = abrir('/entrar')
+    await entrar(usuario)
+    await usuario.click(await screen.findByRole('button', { name: 'Novo agendamento' }))
+    const janela = within(await screen.findByRole('dialog'))
+    expect(await janela.findByLabelText('Serviço')).toBeTruthy()
+    expect(janela.queryByLabelText('Profissional')).toBeNull()
   })
 })
