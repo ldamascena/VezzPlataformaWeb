@@ -13,7 +13,7 @@ const jwt = (role: string) => `x.${btoa(JSON.stringify({ sub: '1', role, email: 
 const futuro = new Date(Date.now() + 3_600_000).toISOString()
 
 /** API simulada: responde pelo caminho, sem a query. */
-function simular(perfil: string) {
+function simular(perfil: string, extras: Record<string, unknown> = {}) {
   const respostas: Record<string, unknown> = {
     '/api/v1/auth/login': { token: jwt(perfil), expiraEm: futuro },
     '/api/v1/empresas': { itens: [], numero: 1, tamanho: 20, total: 0 },
@@ -36,6 +36,7 @@ function simular(perfil: string) {
       tamanho: 20,
       total: 1,
     },
+    ...extras,
   }
   vi.stubGlobal(
     'fetch',
@@ -114,5 +115,24 @@ describe('navegação por perfil', { timeout: 30_000 }, () => {
     const janela = within(await screen.findByRole('dialog'))
     expect(await janela.findByLabelText('Serviço')).toBeTruthy()
     expect(janela.queryByLabelText('Profissional')).toBeNull()
+  })
+  it('a agenda mostra o nome que vem na resposta, sem buscar cada cliente', async () => {
+    simular('Dono', {
+      '/api/v1/minha-empresa/agendamentos': {
+        itens: [
+          {
+            agendamentoId: 'a1', clienteId: 'c1', profissionalId: '1', servicoId: 's1', servicoNome: 'Corte',
+            preco: 40, inicio: new Date().toISOString(), fim: new Date(Date.now() + 1_800_000).toISOString(),
+            status: 'Marcado', clienteNome: 'Marina Souza',
+          },
+        ],
+        numero: 1, tamanho: 100, total: 1,
+      },
+    })
+    const usuario = abrir('/entrar')
+    await entrar(usuario)
+    expect(await screen.findByText('Marina Souza')).toBeTruthy()
+    const buscas = vi.mocked(fetch).mock.calls.filter(([url]) => String(url).includes('/clientes/c1'))
+    expect(buscas).toHaveLength(0)
   })
 })
