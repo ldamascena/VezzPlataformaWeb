@@ -12,7 +12,7 @@ import { useAcao } from '@/components/useAcao'
 import { formatarDia, inicioDaSemana, noFuso, paraUtc, somarDias } from '@/lib/datas'
 import { moeda } from '@/lib/formatos'
 import { cn } from '@/lib/utils'
-import { useFuso, useHoje, useNomesDeClientes, useProfissionais } from './dados'
+import { useFuso, useHoje, useProfissionais } from './dados'
 import { NovoAgendamento } from './NovoAgendamento'
 
 type Visao = 'dia' | 'semana'
@@ -44,7 +44,6 @@ function Calendario({ fuso }: { fuso: string }) {
     placeholderData: keepPreviousData,
   })
   const itens = consulta.data?.itens ?? []
-  const nomeCliente = useNomesDeClientes(itens.map((a) => a.clienteId))
   const encerrar = useAcao(
     ({ id, acao }: { id: string; acao: Acao }) => agendamentos.encerrar(id, acao),
     { sucesso: 'Agendamento atualizado.', atualizar: [['agendamentos']] },
@@ -68,7 +67,7 @@ function Calendario({ fuso }: { fuso: string }) {
             <strong>{noFuso(a.inicio, fuso).hora} – {noFuso(a.fim, fuso).hora}</strong>
             <Situacao de="agendamento" valor={a.status} />
           </div>
-          <p className="font-medium">{nomeCliente(a.clienteId)}</p>
+          <p className="font-medium">{a.clienteNome ?? 'Cliente'}</p>
           <p className="text-muted-foreground">{a.servicoNome} · {moeda(a.preco)}</p>
           <p className="text-muted-foreground">{profissionais.nome(a.profissionalId)}</p>
           {marcado && (

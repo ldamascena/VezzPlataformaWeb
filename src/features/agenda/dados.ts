@@ -1,6 +1,6 @@
-import { useQueries, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
-import { clientes, minhaEmpresa, profissionais } from '@/api/endpoints'
+import { minhaEmpresa, profissionais } from '@/api/endpoints'
 import { FUSO_PADRAO, noFuso } from '@/lib/datas'
 
 export const useConfiguracao = () =>
@@ -31,21 +31,4 @@ export const useHoje = (fuso: string) => useSyncExternalStore(acompanharRelogio,
 function acompanharRelogio(avisar: () => void) {
   const relogio = setInterval(avisar, 60_000)
   return () => clearInterval(relogio)
-}
-
-/** Pedidos e agendamentos só trazem o id: busca cada cliente uma vez e guarda em cache. */
-export function useNomesDeClientes(ids: string[]) {
-  const unicos = [...new Set(ids)]
-  const consultas = useQueries({
-    queries: unicos.map((id) => ({
-      queryKey: ['clientes', 'detalhe', id],
-      queryFn: () => clientes.obter(id),
-      staleTime: 10 * 60_000,
-      retry: false,
-    })),
-  })
-  const nomes = new Map(
-    unicos.map((id, i) => [id, consultas[i].data?.nome ?? (consultas[i].isError ? 'Cliente indisponível' : '…')]),
-  )
-  return (id: string) => nomes.get(id) ?? '…'
 }

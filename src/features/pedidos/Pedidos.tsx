@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
-import { useFuso, useNomesDeClientes, useProfissionais } from '@/features/agenda/dados'
+import { useFuso, useProfissionais } from '@/features/agenda/dados'
 import { formatarDataHora, noFuso, paraUtc } from '@/lib/datas'
 import { moeda, STATUS_PEDIDO } from '@/lib/formatos'
 
@@ -122,7 +122,6 @@ export function Pedidos() {
     enabled: dono,
   })
   const dados = consulta.data
-  const nomeCliente = useNomesDeClientes(dados?.itens.map((p) => p.clienteId) ?? [])
   const fechar = () => setResposta(null)
 
   return (
@@ -166,7 +165,7 @@ export function Pedidos() {
             {dados?.itens.map((p) => (
               <TableRow key={p.pedidoId}>
                 <TableCell>{fuso && formatarDataHora(p.inicioDesejado, fuso)}</TableCell>
-                <TableCell className="font-medium">{nomeCliente(p.clienteId)}</TableCell>
+                <TableCell className="font-medium">{p.clienteNome ?? 'Cliente'}</TableCell>
                 <TableCell className="whitespace-normal">
                   {p.servicoNome} · {moeda(p.preco)}
                   {p.observacao && <p className="text-muted-foreground text-xs">{p.observacao}</p>}
