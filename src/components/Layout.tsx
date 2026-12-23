@@ -1,6 +1,6 @@
 import {
   Building2Icon, BuildingIcon, CalendarDaysIcon, InboxIcon, LogOutIcon, PanelLeftCloseIcon, PanelLeftIcon,
-  PanelLeftOpenIcon, PanelTopIcon, SettingsIcon, TagIcon, UserCogIcon, UsersIcon, type LucideIcon,
+  HourglassIcon, PanelLeftOpenIcon, PanelTopIcon, SettingsIcon, TagIcon, UserCogIcon, UsersIcon, type LucideIcon,
 } from 'lucide-react'
 import { Suspense } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
@@ -23,6 +23,7 @@ const MENU_ADMIN: Item[] = [['/admin/empresas', 'Empresas', BuildingIcon]]
 const MENU_EMPRESA: Item[] = [
   ['/agenda', 'Agenda', CalendarDaysIcon],
   ['/pedidos', 'Pedidos', InboxIcon],
+  ['/encaixes', 'Lista de espera', HourglassIcon],
   ['/clientes', 'Clientes', UsersIcon],
   ['/servicos', 'Serviços', TagIcon],
   ['/equipe', 'Equipe', UserCogIcon],

@@ -1,6 +1,6 @@
-import type { StatusAgendamento, StatusEmpresa, StatusPedido } from '@/api/types'
+import type { StatusAgendamento, StatusEmpresa, StatusEncaixe, StatusPedido } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
-import { STATUS_AGENDAMENTO, STATUS_PEDIDO } from '@/lib/formatos'
+import { STATUS_AGENDAMENTO, STATUS_ENCAIXE, STATUS_PEDIDO } from '@/lib/formatos'
 
 type Cor = 'success' | 'warning' | 'info' | 'destructive' | 'outline'
 type Aparencia = [rotulo: string, cor: Cor]
@@ -18,6 +18,11 @@ const SITUACOES = {
     Cancelado: [STATUS_AGENDAMENTO.Cancelado, 'outline'],
     NaoCompareceu: [STATUS_AGENDAMENTO.NaoCompareceu, 'warning'],
   } satisfies Record<StatusAgendamento, Aparencia>,
+  encaixe: {
+    Aguardando: [STATUS_ENCAIXE.Aguardando, 'warning'],
+    Atendido: [STATUS_ENCAIXE.Atendido, 'success'],
+    Cancelado: [STATUS_ENCAIXE.Cancelado, 'outline'],
+  } satisfies Record<StatusEncaixe, Aparencia>,
   empresa: {
     Ativa: ['Ativa', 'success'],
     Suspensa: ['Suspensa', 'destructive'],
