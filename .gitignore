@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 .env*
+
+# Capturas do Playwright MCP
+.playwright-mcp/
