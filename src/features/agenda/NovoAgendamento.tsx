@@ -1,15 +1,20 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
-import { agendamentos, clientes, servicos } from '@/api/endpoints'
+import { ApiError } from '@/api/client'
+import { agendamentos, clientes, encaixes, servicos } from '@/api/endpoints'
 import { useSessao } from '@/auth/useSessao'
 import { Aviso, Campo, Estado, Selecao } from '@/components/comum'
 import { Janela } from '@/components/Janela'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { paraUtc } from '@/lib/datas'
+import { noFuso, paraUtc } from '@/lib/datas'
 import { moeda, soDigitos, telefone } from '@/lib/formatos'
 import { useProfissionais } from './dados'
+
+function profissionalNome(ativos: { profissionalId: string; nome: string }[], id: string) {
+  return ativos.find((p) => p.profissionalId === id)?.nome ?? 'O profissional'
+}
 
 export function NovoAgendamento({ dia, fuso, aoFechar }: { dia: string; fuso: string; aoFechar: () => void }) {
   const cache = useQueryClient()
@@ -31,6 +36,9 @@ export function NovoAgendamento({ dia, fuso, aoFechar }: { dia: string; fuso: st
   const [salvando, setSalvando] = useState(false)
   // Mesma chave para o mesmo pedido: repetir o envio não cria um segundo agendamento.
   const tentativa = useRef<{ corpo: string; chave: string } | null>(null)
+  const tentativaEncaixe = useRef<{ corpo: string; chave: string } | null>(null)
+  // Horário ocupado com encaixe disponível: o salão decide entre aceitar (lista de espera) e recusar.
+  const [oferta, setOferta] = useState<{ inicio: string; fim: string } | null>(null)
 
   // A API só filtra por telefone exato; a busca por nome é feita na lista já carregada.
   const termo = busca.trim().toLocaleLowerCase('pt-BR')
@@ -57,10 +65,56 @@ export function NovoAgendamento({ dia, fuso, aoFechar }: { dia: string; fuso: st
       toast.success('Agendamento criado.')
       aoFechar()
     } catch (erro) {
+      if (erro instanceof ApiError && erro.status === 409 && erro.extensoes.encaixeEmEspera === true) {
+        setFalha('Sem horário disponível: já há agendamento e encaixe em espera para esse horário.')
+      } else if (erro instanceof ApiError && erro.status === 409 && erro.extensoes.encaixeDisponivel === true) {
+        setOferta({ inicio: String(erro.extensoes.ocupadoInicio), fim: String(erro.extensoes.ocupadoFim) })
+      } else {
+        setFalha((erro as Error).message)
+      }
+      setSalvando(false)
+    }
+  }
+
+  async function aceitarEncaixe() {
+    setFalha(null)
+    setSalvando(true)
+    try {
+      const dados = {
+        clienteId, profissionalId, servicoId, inicioDesejado: paraUtc(data, hora, fuso).toISOString(),
+      }
+      const corpo = JSON.stringify(dados)
+      if (tentativaEncaixe.current?.corpo !== corpo) tentativaEncaixe.current = { corpo, chave: crypto.randomUUID() }
+      await encaixes.criar(dados, tentativaEncaixe.current.chave)
+      await cache.invalidateQueries({ queryKey: ['encaixes'] })
+      toast.success('Cliente colocado na lista de espera.')
+      aoFechar()
+    } catch (erro) {
+      // Volta ao formulário com o motivo (por exemplo, outro encaixe entrou no horário nesse meio-tempo).
+      setOferta(null)
       setFalha((erro as Error).message)
       setSalvando(false)
     }
   }
+
+  if (oferta)
+    return (
+      <Janela titulo="Horário ocupado" aoFechar={aoFechar}>
+        <div className="space-y-4">
+          <p>
+            {profissionalNome(ativos, profissionalId)} já tem agendamento das {noFuso(oferta.inicio, fuso).hora} às{' '}
+            {noFuso(oferta.fim, fuso).hora}. Colocar o cliente na lista de espera (encaixe) para esse horário?
+          </p>
+          <p className="text-muted-foreground text-sm">
+            Ele só vira agendamento se o horário ficar livre e você confirmar na lista de espera.
+          </p>
+          <div className="flex gap-2">
+            <Button onClick={aceitarEncaixe} disabled={salvando}>Aceitar encaixe</Button>
+            <Button variant="outline" onClick={() => setOferta(null)} disabled={salvando}>Recusar</Button>
+          </div>
+        </div>
+      </Janela>
+    )
 
   return (
     <Janela titulo="Novo agendamento" aoFechar={aoFechar}>

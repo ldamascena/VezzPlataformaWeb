@@ -12,6 +12,7 @@ const Empresas = lazy(() => telas['/admin/empresas']().then((m) => ({ default: m
 const NovaEmpresa = lazy(() => telas['/admin/empresas/nova']().then((m) => ({ default: m.NovaEmpresa })))
 const EmpresaDetalhe = lazy(() => telas['/admin/empresas/:empresaId']().then((m) => ({ default: m.EmpresaDetalhe })))
 const Agenda = lazy(() => telas['/agenda']().then((m) => ({ default: m.Agenda })))
+const ListaDeEspera = lazy(() => telas['/encaixes']().then((m) => ({ default: m.ListaDeEspera })))
 const Pedidos = lazy(() => telas['/pedidos']().then((m) => ({ default: m.Pedidos })))
 const Clientes = lazy(() => telas['/clientes']().then((m) => ({ default: m.Clientes })))
 const Servicos = lazy(() => telas['/servicos']().then((m) => ({ default: m.Servicos })))
@@ -38,6 +39,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route path="/agenda" element={<Agenda />} />
             <Route path="/pedidos" element={<Pedidos />} />
+            <Route path="/encaixes" element={<ListaDeEspera />} />
             <Route path="/clientes" element={<Clientes />} />
             <Route path="/servicos" element={<Servicos />} />
             <Route path="/equipe" element={<Equipe />} />

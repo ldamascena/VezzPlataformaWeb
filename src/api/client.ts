@@ -4,12 +4,17 @@ export class ApiError extends Error {
   readonly status: number
   /** Erros de validação por campo, como a API envia (chaves em PascalCase). */
   readonly erros: Record<string, string[]>
+  /** Campos extras do ProblemDetails, como `encaixeDisponivel` e `ocupadoInicio` no 409 de horário ocupado. */
+  readonly extensoes: Record<string, unknown>
 
-  constructor(status: number, mensagem: string, erros: Record<string, string[]> = {}) {
+  constructor(
+    status: number, mensagem: string, erros: Record<string, string[]> = {}, extensoes: Record<string, unknown> = {},
+  ) {
     super(mensagem)
     this.name = 'ApiError'
     this.status = status
     this.erros = erros
+    this.extensoes = extensoes
   }
 }
 
@@ -35,7 +40,7 @@ export function montarUrl(caminho: string, query?: Query) {
 
 export async function lerErro(resposta: Response): Promise<ApiError> {
   const corpo = (await resposta.json().catch(() => null)) as
-    | { title?: string; errors?: Record<string, string[]> }
+    | ({ title?: string; errors?: Record<string, string[]> } & Record<string, unknown>)
     | null
 
   if (resposta.status === 429) {
@@ -54,7 +59,9 @@ export async function lerErro(resposta: Response): Promise<ApiError> {
     ? Object.values(erros).flat().join(' ')
     : (corpo?.title ?? padrao[resposta.status] ?? 'Não foi possível concluir a operação.')
 
-  return new ApiError(resposta.status, mensagem, erros)
+  const padroes = ['type', 'title', 'status', 'detail', 'instance', 'errors', 'traceId']
+  const extensoes = Object.fromEntries(Object.entries(corpo ?? {}).filter(([chave]) => !padroes.includes(chave)))
+  return new ApiError(resposta.status, mensagem, erros, extensoes)
 }
 
 export async function api<T = void>(caminho: string, opcoes: Opcoes = {}): Promise<T> {

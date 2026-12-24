@@ -74,6 +74,18 @@ export const agendamentos = {
     api(`/minha-empresa/agendamentos/${id(agendamentoId)}/${acao}`, { method: 'POST' }),
 }
 
+export const encaixes = {
+  listar: (pagina: number, status?: T.StatusEncaixe, profissionalId?: string) =>
+    api<T.Pagina<T.Encaixe>>('/minha-empresa/encaixes', { query: { pagina, status, profissionalId, tamanho: 20 } }),
+  criar: (
+    dados: { clienteId: string; profissionalId: string; servicoId: string; inicioDesejado: string },
+    idempotencia?: string,
+  ) => api<T.Encaixe>('/minha-empresa/encaixes', { method: 'POST', body: dados, idempotencia }),
+  promover: (encaixeId: string) =>
+    api<T.Agendamento>(`/minha-empresa/encaixes/${id(encaixeId)}/promover`, { method: 'POST' }),
+  cancelar: (encaixeId: string) => api(`/minha-empresa/encaixes/${id(encaixeId)}/cancelar`, { method: 'POST' }),
+}
+
 export const pedidos = {
   listar: (pagina: number, status?: T.StatusPedido) =>
     api<T.Pagina<T.Pedido>>('/minha-empresa/pedidos', { query: { pagina, status, tamanho: 20 } }),

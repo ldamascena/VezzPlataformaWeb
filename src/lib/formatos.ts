@@ -1,4 +1,4 @@
-import type { DiaSemana, Segmento, StatusAgendamento, StatusPedido } from '@/api/types'
+import type { DiaSemana, Segmento, StatusAgendamento, StatusEncaixe, StatusPedido } from '@/api/types'
 
 const reais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 
@@ -42,6 +42,12 @@ export const STATUS_AGENDAMENTO: Record<StatusAgendamento, string> = {
   Concluido: 'Concluído',
   Cancelado: 'Cancelado',
   NaoCompareceu: 'Não compareceu',
+}
+
+export const STATUS_ENCAIXE: Record<StatusEncaixe, string> = {
+  Aguardando: 'Aguardando',
+  Atendido: 'Atendido',
+  Cancelado: 'Cancelado',
 }
 
 export const STATUS_PEDIDO: Record<StatusPedido, string> = {
