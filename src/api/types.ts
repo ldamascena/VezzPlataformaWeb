@@ -6,6 +6,7 @@ export type Segmento =
 export type StatusEmpresa = 'Ativa' | 'Suspensa'
 export type TipoPessoa = 'Fisica' | 'Juridica'
 export type StatusPedido = 'Pendente' | 'Aceito' | 'Recusado' | 'Cancelado'
+export type StatusEncaixe = 'Aguardando' | 'Atendido' | 'Cancelado'
 export type StatusAgendamento = 'Marcado' | 'Concluido' | 'Cancelado' | 'NaoCompareceu'
 export type TipoSinal = 'Percentual' | 'ValorFixo'
 export type DiaSemana =
@@ -190,6 +191,25 @@ export interface Pedido {
   criadoEm: string
   /** Só nas respostas do CRM; nulo se o cliente foi excluído. */
   clienteNome?: string | null
+}
+
+export interface Encaixe {
+  encaixeId: string
+  clienteId: string
+  servicoId: string
+  servicoNome: string
+  preco: number
+  duracaoMinutos: number
+  profissionalId: string
+  inicioDesejado: string
+  observacao?: string | null
+  status: StatusEncaixe
+  agendamentoId?: string | null
+  criadoEm: string
+  /** Só nas respostas do CRM; nulo se o cliente foi excluído. */
+  clienteNome?: string | null
+  /** Só para quem aguarda: o horário desejado já está livre. */
+  cabeAgora?: boolean | null
 }
 
 export interface AvisoPendentes {

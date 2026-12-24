@@ -4,6 +4,7 @@ export const telas = {
   '/admin/empresas/nova': () => import('@/features/admin/NovaEmpresa'),
   '/admin/empresas/:empresaId': () => import('@/features/admin/EmpresaDetalhe'),
   '/agenda': () => import('@/features/agenda/Agenda'),
+  '/encaixes': () => import('@/features/encaixes/ListaDeEspera'),
   '/pedidos': () => import('@/features/pedidos/Pedidos'),
   '/clientes': () => import('@/features/clientes/Clientes'),
   '/servicos': () => import('@/features/servicos/Servicos'),
