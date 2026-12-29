@@ -1,5 +1,10 @@
 // Cada tela vira um arquivo separado no build, baixado só quando necessário.
 export const telas = {
+  '/admin': () => import('@/features/admin/Painel'),
+  '/admin/eventos': () => import('@/features/admin/Eventos'),
+  '/admin/suporte': () => import('@/features/admin/AcessosSuporte'),
+  '/admin/comunicados': () => import('@/features/admin/Comunicados'),
+  '/admin/planos': () => import('@/features/admin/Planos'),
   '/admin/empresas': () => import('@/features/admin/Empresas'),
   '/admin/empresas/nova': () => import('@/features/admin/NovaEmpresa'),
   '/admin/empresas/:empresaId': () => import('@/features/admin/EmpresaDetalhe'),

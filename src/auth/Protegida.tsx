@@ -33,7 +33,11 @@ export function useControleDeSessao() {
       return
     }
     const restante = Date.parse(sessao.expiraEm) - Date.now()
-    const relogio = setTimeout(() => sessaoStore.sair('Sua sessão expirou. Entre novamente.'), Math.max(0, restante))
+    const relogio = setTimeout(
+      // O suporte dura 30 minutos: ao acabar, o admin volta para a própria sessão.
+      () => (sessao.suporte ? sessaoStore.sairDoSuporte() : sessaoStore.sair('Sua sessão expirou. Entre novamente.')),
+      Math.max(0, restante),
+    )
     return () => clearTimeout(relogio)
   }, [sessao, cache])
 }

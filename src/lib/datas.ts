@@ -60,3 +60,16 @@ export const formatarDia = (dia: string, opcoes: Intl.DateTimeFormatOptions = {}
 
 export const formatarDataHora = (iso: string, fuso: string) =>
   formatador('pt-BR', { timeZone: fuso, dateStyle: 'short', timeStyle: 'short' }).format(lerData(iso))
+
+const relativo = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' })
+
+/** "há 5 minutos", "ontem", "há 3 dias"... Sem acesso registrado, o dono ainda não entrou. */
+export function tempoRelativo(iso: string | null | undefined, agora = Date.now()) {
+  if (!iso) return 'Ainda não entrou'
+  const minutos = Math.round((lerData(iso).getTime() - agora) / 60_000)
+  if (Math.abs(minutos) < 1) return 'agora mesmo'
+  if (Math.abs(minutos) < 60) return relativo.format(minutos, 'minute')
+  const horas = Math.round(minutos / 60)
+  if (Math.abs(horas) < 24) return relativo.format(horas, 'hour')
+  return relativo.format(Math.round(horas / 24), 'day')
+}
