@@ -217,3 +217,137 @@ export interface AvisoPendentes {
   limite?: number | null
   ultrapassado: boolean
 }
+
+export interface EmpresaSemUso {
+  empresaId: string
+  nomeFantasia: string
+}
+
+export interface ResumoPlataforma {
+  totalEmpresas: number
+  ativas: number
+  suspensas: number
+  visiveisNoApp: number
+  novasEm7Dias: number
+  novasEm30Dias: number
+  agendamentos7Dias: number
+  agendamentos30Dias: number
+  pedidos7Dias: number
+  pedidos30Dias: number
+  semUso: EmpresaSemUso[]
+  empresasSemDados: number
+  emAtraso: number
+  vencemEm7Dias: number
+  semPlano: number
+  receitaMensalPrevista: number
+  empresasEmAtraso: EmpresaEmAtraso[]
+}
+
+export interface SaudeEmpresa {
+  empresaId: string
+  status: StatusEmpresa
+  visivelNoApp: boolean
+  ultimoAcessoDonoEm?: string | null
+  profissionaisAtivos: number
+  clientes?: number | null
+  servicos?: number | null
+  agendamentosNoMes?: number | null
+  pedidosPendentes?: number | null
+  dadosIndisponiveis: boolean
+}
+
+export type SituacaoCobranca = 'SemPlano' | 'EmDia' | 'VenceEmBreve' | 'EmAtraso'
+
+export interface Plano {
+  planoId: string
+  nome: string
+  valorMensal: number
+  ativo: boolean
+}
+
+export interface Assinatura {
+  empresaId: string
+  planoId?: string | null
+  planoNome?: string | null
+  valorMensal?: number | null
+  venceEm?: string | null
+  situacao: SituacaoCobranca
+  diasParaVencer?: number | null
+}
+
+export interface Pagamento {
+  pagamentoId: string
+  valor: number
+  pagoEm: string
+  referenteA: string
+  observacao?: string | null
+}
+
+export interface PassoOnboarding {
+  chave: string
+  titulo: string
+  feito?: boolean | null
+}
+
+export interface Onboarding {
+  empresaId: string
+  passos: PassoOnboarding[]
+  concluidos: number
+  total: number
+  dadosIndisponiveis: boolean
+}
+
+export interface EmpresaEmAtraso {
+  empresaId: string
+  nomeFantasia: string
+  venceEm: string
+  diasEmAtraso: number
+}
+
+export type TipoEvento = 'LoginRecusado' | 'EmpresaSuspensa' | 'ErroServidor'
+export type Recurso = 'NotaFiscal' | 'ListaDeEspera' | 'AgendamentoOnline'
+
+export interface Suporte {
+  token: string
+  expiraEm: string
+  empresaId: string
+  empresaNome: string
+  acessoSuporteId: string
+}
+
+export interface AcessoSuporte {
+  acessoSuporteId: string
+  empresaId: string
+  empresaNome: string
+  adminId: string
+  adminNome: string
+  motivo: string
+  em: string
+  expiraEm: string
+}
+
+export interface Evento {
+  eventoId: string
+  tipo: TipoEvento
+  empresaId?: string | null
+  empresaNome?: string | null
+  usuarioId?: string | null
+  descricao: string
+  caminho?: string | null
+  statusHttp?: number | null
+  em: string
+}
+
+export interface Comunicado {
+  comunicadoId: string
+  titulo: string
+  mensagem: string
+  inicioEm: string
+  fimEm: string
+  ativo: boolean
+}
+
+export interface RecursoContratado {
+  recurso: Recurso
+  habilitado: boolean
+}

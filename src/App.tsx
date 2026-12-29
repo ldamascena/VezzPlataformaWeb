@@ -8,6 +8,11 @@ const Layout = lazy(() => carregarLayout().then((m) => ({ default: m.Layout })))
 const EsqueciSenha = lazy(() => carregarEsqueciSenha().then((m) => ({ default: m.EsqueciSenha })))
 const NaoEncontrada = lazy(() => carregarNaoEncontrada().then((m) => ({ default: m.NaoEncontrada })))
 
+const Painel = lazy(() => telas['/admin']().then((m) => ({ default: m.Painel })))
+const Eventos = lazy(() => telas['/admin/eventos']().then((m) => ({ default: m.Eventos })))
+const AcessosSuporte = lazy(() => telas['/admin/suporte']().then((m) => ({ default: m.AcessosSuporte })))
+const Comunicados = lazy(() => telas['/admin/comunicados']().then((m) => ({ default: m.Comunicados })))
+const Planos = lazy(() => telas['/admin/planos']().then((m) => ({ default: m.Planos })))
 const Empresas = lazy(() => telas['/admin/empresas']().then((m) => ({ default: m.Empresas })))
 const NovaEmpresa = lazy(() => telas['/admin/empresas/nova']().then((m) => ({ default: m.NovaEmpresa })))
 const EmpresaDetalhe = lazy(() => telas['/admin/empresas/:empresaId']().then((m) => ({ default: m.EmpresaDetalhe })))
@@ -30,7 +35,12 @@ export default function App() {
         <Route path="/esqueci-senha" element={<EsqueciSenha />} />
         <Route element={<Protegida perfis={['AdminPlataforma']} />}>
           <Route element={<Layout />}>
+            <Route path="/admin" element={<Painel />} />
             <Route path="/admin/empresas" element={<Empresas />} />
+            <Route path="/admin/planos" element={<Planos />} />
+            <Route path="/admin/eventos" element={<Eventos />} />
+            <Route path="/admin/suporte" element={<AcessosSuporte />} />
+            <Route path="/admin/comunicados" element={<Comunicados />} />
             <Route path="/admin/empresas/nova" element={<NovaEmpresa />} />
             <Route path="/admin/empresas/:empresaId" element={<EmpresaDetalhe />} />
           </Route>

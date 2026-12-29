@@ -1,9 +1,10 @@
 import {
-  Building2Icon, BuildingIcon, CalendarDaysIcon, InboxIcon, LogOutIcon, PanelLeftCloseIcon, PanelLeftIcon,
-  HourglassIcon, PanelLeftOpenIcon, PanelTopIcon, SettingsIcon, TagIcon, UserCogIcon, UsersIcon, type LucideIcon,
+  ActivityIcon, MegaphoneIcon, ShieldCheckIcon, Building2Icon, BuildingIcon, CalendarDaysIcon, CreditCardIcon, InboxIcon, LogOutIcon, PanelLeftCloseIcon, PanelLeftIcon,
+  HourglassIcon, LayoutDashboardIcon, PanelLeftOpenIcon, PanelTopIcon, SettingsIcon, TagIcon, UserCogIcon, UsersIcon, type LucideIcon,
 } from 'lucide-react'
 import { Suspense } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
+import { AvisosDaPlataforma, FaixaDeSuporte } from '@/components/AvisosDaPlataforma'
 import { Logo } from '@/components/Logo'
 import { LimiteDeErro } from '@/components/LimiteDeErro'
 import { SeletorTema } from '@/components/SeletorTema'
@@ -18,7 +19,14 @@ import { cn } from '@/lib/utils'
 
 type Item = [para: string, rotulo: string, Icone: LucideIcon]
 
-const MENU_ADMIN: Item[] = [['/admin/empresas', 'Empresas', BuildingIcon]]
+const MENU_ADMIN: Item[] = [
+  ['/admin', 'Painel', LayoutDashboardIcon],
+  ['/admin/empresas', 'Empresas', BuildingIcon],
+  ['/admin/planos', 'Planos', CreditCardIcon],
+  ['/admin/eventos', 'Eventos', ActivityIcon],
+  ['/admin/suporte', 'Acessos de suporte', ShieldCheckIcon],
+  ['/admin/comunicados', 'Comunicados', MegaphoneIcon],
+]
 
 const MENU_EMPRESA: Item[] = [
   ['/agenda', 'Agenda', CalendarDaysIcon],
@@ -44,6 +52,7 @@ function Itens({ itens, recolhido, horizontal }: { itens: Item[]; recolhido: boo
         <NavLink
           key={para}
           to={para}
+          end={para === '/admin'}
           title={recolhido ? rotulo : undefined}
           onMouseEnter={() => preCarregar(para)}
           onFocus={() => preCarregar(para)}
@@ -109,6 +118,8 @@ export function Layout() {
 
   const conteudo = (
     <main className="min-w-0 flex-1 p-4 md:p-8">
+      <FaixaDeSuporte />
+      {sessao.perfil !== 'AdminPlataforma' && <AvisosDaPlataforma />}
       {/* A chave limpa o erro ao trocar de tela. */}
       <LimiteDeErro key={pathname}>
         <Suspense fallback={<Skeleton className="h-40 w-full" />}>

@@ -10,6 +10,8 @@ import { Aviso, Campo, Estado, InputMascarado, Marcador, Selecao, Titulo } from 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { useQuery } from '@tanstack/react-query'
+import { minhaEmpresa as api } from '@/api/endpoints'
 import { useConfiguracao } from '@/features/agenda/dados'
 import { aplicarErros } from '@/lib/erros-formulario'
 import { DIAS } from '@/lib/formatos'
@@ -48,6 +50,12 @@ function Formulario({ configuracao }: { configuracao: Configuracao }) {
     name: ['sinalAtivo', 'sinalTipo', 'horarios'],
   })
   const campo = form.register
+  // Recurso fora do contrato fica travado (só dá para desligar); sem resposta da API, não trava nada.
+  const contrato = useQuery({ queryKey: ['recursos'], queryFn: api.recursos })
+  const fora = (recurso: string) => (Array.isArray(contrato.data) && contrato.data.some((r) => r.recurso === recurso && !r.habilitado))
+  const semContrato = (recurso: string, ligado: boolean) => fora(recurso) && !ligado
+  const aviso = ' (fora do contrato)'
+  const [aceita, emite, encaixe] = useWatch({ control: form.control, name: ['aceitaAgendamentoOnline', 'emiteNotaFiscal', 'permiteEncaixe'] })
 
   const salvar = form.handleSubmit(async (dados) => {
     setFalha(null)
@@ -65,8 +73,16 @@ function Formulario({ configuracao }: { configuracao: Configuracao }) {
       {/* Desabilitar o grupo deixa tudo em modo de leitura para o profissional. */}
       <fieldset disabled={!dono} className="space-y-4">
         <Secao titulo="Geral">
-          <Marcador rotulo="Aceita agendamento online" {...campo('aceitaAgendamentoOnline')} />
-          <Marcador rotulo="Emite nota fiscal" {...campo('emiteNotaFiscal')} />
+          <Marcador
+            rotulo={`Aceita agendamento online${fora('AgendamentoOnline') ? aviso : ''}`}
+            disabled={semContrato('AgendamentoOnline', aceita)}
+            {...campo('aceitaAgendamentoOnline')}
+          />
+          <Marcador
+            rotulo={`Emite nota fiscal${fora('NotaFiscal') ? aviso : ''}`}
+            disabled={semContrato('NotaFiscal', emite)}
+            {...campo('emiteNotaFiscal')}
+          />
         </Secao>
 
         <Secao titulo="Agendamento" descricao="Antecedência e horários valem só para pedidos feitos pelo aplicativo.">
@@ -85,7 +101,11 @@ function Formulario({ configuracao }: { configuracao: Configuracao }) {
             </Campo>
             {listaDeFusos}
           </div>
-          <Marcador rotulo="Permite encaixe (ainda sem efeito)" {...campo('permiteEncaixe')} />
+          <Marcador
+            rotulo={`Permite encaixe${fora('ListaDeEspera') ? aviso : ''}`}
+            disabled={semContrato('ListaDeEspera', encaixe)}
+            {...campo('permiteEncaixe')}
+          />
         </Secao>
 
         <Secao titulo="Horário de funcionamento" descricao="Sem nenhum dia marcado, não há restrição de horário.">
