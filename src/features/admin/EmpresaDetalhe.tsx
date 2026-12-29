@@ -5,6 +5,11 @@ import { Estado, Titulo } from '@/components/comum'
 import { Confirmar } from '@/components/Confirmar'
 import { Button } from '@/components/ui/button'
 import { useAcao } from '@/components/useAcao'
+import { EntrarComoSuporte } from '@/features/admin/EntrarComoSuporte'
+import { RecursosDaEmpresa } from '@/features/admin/RecursosDaEmpresa'
+import { CobrancaDaEmpresa } from '@/features/admin/CobrancaDaEmpresa'
+import { OnboardingDaEmpresa } from '@/features/admin/OnboardingDaEmpresa'
+import { SaudeDaEmpresa } from '@/features/admin/SaudeDaEmpresa'
 import { DadosDaEmpresa } from '@/features/empresa/DadosDaEmpresa'
 
 export function EmpresaDetalhe() {
@@ -23,6 +28,7 @@ export function EmpresaDetalhe() {
         acoes={
           <>
             <Button variant="outline" size="sm" asChild><Link to="/admin/empresas">Voltar</Link></Button>
+            {empresa && !suspensa && <EntrarComoSuporte empresaId={empresa.empresaId} empresaNome={empresa.nomeFantasia} />}
             {empresa && (
               <Confirmar
                 rotulo={suspensa ? 'Reativar' : 'Suspender'}
@@ -39,7 +45,17 @@ export function EmpresaDetalhe() {
         {empresa?.nomeFantasia ?? 'Empresa'}
       </Titulo>
       <Estado carregando={consulta.isPending} erro={consulta.error}>
-        {empresa && <DadosDaEmpresa empresa={empresa} />}
+        {empresa && (
+          <div className="space-y-4">
+            <SaudeDaEmpresa empresaId={empresa.empresaId} />
+            <div className="grid gap-4 lg:grid-cols-2">
+              <OnboardingDaEmpresa empresaId={empresa.empresaId} />
+              <CobrancaDaEmpresa empresaId={empresa.empresaId} />
+            </div>
+            <RecursosDaEmpresa empresaId={empresa.empresaId} />
+            <DadosDaEmpresa empresa={empresa} />
+          </div>
+        )}
       </Estado>
     </>
   )

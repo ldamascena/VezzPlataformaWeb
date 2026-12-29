@@ -23,13 +23,52 @@ export const auth = {
 export const empresas = {
   listar: (pagina: number) => api<T.Pagina<T.Empresa>>('/empresas', { query: { pagina, tamanho: 20 } }),
   obter: (empresaId: string) => api<T.Empresa>(`/empresas/${id(empresaId)}`),
+  resumo: () => api<T.ResumoPlataforma>('/empresas/resumo'),
+  saude: (empresaId: string) => api<T.SaudeEmpresa>(`/empresas/${id(empresaId)}/saude`),
+  iniciarSuporte: (empresaId: string, motivo: string) =>
+    api<T.Suporte>(`/empresas/${id(empresaId)}/suporte`, { method: 'POST', body: { motivo } }),
+  recursos: (empresaId: string) => api<T.RecursoContratado[]>(`/empresas/${id(empresaId)}/recursos`),
+  definirRecursos: (empresaId: string, recursos: T.RecursoContratado[]) =>
+    api<T.RecursoContratado[]>(`/empresas/${id(empresaId)}/recursos`, { method: 'PUT', body: { recursos } }),
+  onboarding: (empresaId: string) => api<T.Onboarding>(`/empresas/${id(empresaId)}/onboarding`),
+  assinatura: (empresaId: string) => api<T.Assinatura>(`/empresas/${id(empresaId)}/assinatura`),
+  definirAssinatura: (empresaId: string, dados: { planoId: string; venceEm: string }) =>
+    api<T.Assinatura>(`/empresas/${id(empresaId)}/assinatura`, { method: 'PUT', body: dados }),
+  registrarPagamento: (empresaId: string, observacao?: string) =>
+    api<T.Assinatura>(`/empresas/${id(empresaId)}/pagamentos`, { method: 'POST', body: { observacao } }),
+  pagamentos: (empresaId: string, pagina: number) =>
+    api<T.Pagina<T.Pagamento>>(`/empresas/${id(empresaId)}/pagamentos`, { query: { pagina, tamanho: 10 } }),
   criar: (dados: T.CriarEmpresa) =>
     api<{ empresa: T.Empresa; dono: T.Usuario }>('/empresas', { method: 'POST', body: dados }),
   alterarStatus: (empresaId: string, acao: 'suspender' | 'reativar') =>
     api(`/empresas/${id(empresaId)}/${acao}`, { method: 'POST' }),
 }
 
+export const plataforma = {
+  eventos: (filtro: { empresaId?: string; tipo?: string; pagina: number }) =>
+    api<T.Pagina<T.Evento>>('/eventos', { query: { ...filtro, tamanho: 20 } }),
+  acessosSuporte: (pagina: number, empresaId?: string) =>
+    api<T.Pagina<T.AcessoSuporte>>('/suporte/acessos', { query: { pagina, tamanho: 20, empresaId } }),
+  comunicados: (pagina: number) => api<T.Pagina<T.Comunicado>>('/comunicados', { query: { pagina, tamanho: 20 } }),
+  criarComunicado: (dados: { titulo: string; mensagem: string; inicioEm: string; fimEm: string }) =>
+    api<T.Comunicado>('/comunicados', { method: 'POST', body: dados }),
+  salvarComunicado: (comunicadoId: string, dados: { titulo: string; mensagem: string; inicioEm: string; fimEm: string; ativo: boolean }) =>
+    api(`/comunicados/${id(comunicadoId)}`, { method: 'PUT', body: dados }),
+}
+
+export const planos = {
+  listar: (pagina: number, incluirInativos = true) =>
+    api<T.Pagina<T.Plano>>('/planos', { query: { pagina, tamanho: 20, incluirInativos } }),
+  /** Para a caixa de escolha: só os ativos, de uma vez. */
+  ativos: () => todas<T.Plano>('/planos'),
+  criar: (dados: { nome: string; valorMensal: number }) => api<T.Plano>('/planos', { method: 'POST', body: dados }),
+  salvar: (planoId: string, dados: { nome: string; valorMensal: number; ativo: boolean }) =>
+    api(`/planos/${id(planoId)}`, { method: 'PUT', body: dados }),
+}
+
 export const minhaEmpresa = {
+  comunicados: () => api<T.Comunicado[]>('/minha-empresa/comunicados'),
+  recursos: () => api<T.RecursoContratado[]>('/minha-empresa/recursos'),
   obter: () => api<T.Empresa>('/minha-empresa'),
   configuracao: () => api<T.Configuracao>('/minha-empresa/configuracoes'),
   salvarConfiguracao: (dados: T.Configuracao) =>

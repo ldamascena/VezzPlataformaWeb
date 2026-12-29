@@ -6,6 +6,8 @@ export interface Sessao {
   usuarioId: string
   email: string
   perfil: Perfil
+  /** Presente quando o administrador abriu uma empresa como suporte: guarda a sessão dele para voltar. */
+  suporte?: { empresaId: string; empresaNome: string; admin: Sessao }
 }
 
 const CHAVE = 'vezz.sessao:v1'
@@ -60,6 +62,19 @@ export const sessaoStore = {
   entrar(sessao: Sessao) {
     motivo = null
     definir(sessao)
+  },
+  /** O admin passa a ver o painel da empresa (somente leitura) sem perder a própria sessão. */
+  entrarComoSuporte(sessaoDeSuporte: Sessao, empresaId: string, empresaNome: string) {
+    const admin = atual
+    if (!admin || admin.suporte) return
+    motivo = null
+    definir({ ...sessaoDeSuporte, suporte: { empresaId, empresaNome, admin } })
+  },
+  /** Devolve a sessão do admin. Quem chama decide para onde navegar. */
+  sairDoSuporte() {
+    const admin = atual?.suporte?.admin
+    if (!admin || expirada(admin)) return this.sair('Sua sessão expirou. Entre novamente.')
+    definir(admin)
   },
   sair(porque: string | null = null) {
     motivo = porque

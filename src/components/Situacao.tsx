@@ -1,4 +1,4 @@
-import type { StatusAgendamento, StatusEmpresa, StatusEncaixe, StatusPedido } from '@/api/types'
+import type { SituacaoCobranca, StatusAgendamento, StatusEmpresa, StatusEncaixe, StatusPedido } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
 import { STATUS_AGENDAMENTO, STATUS_ENCAIXE, STATUS_PEDIDO } from '@/lib/formatos'
 
@@ -27,6 +27,12 @@ const SITUACOES = {
     Ativa: ['Ativa', 'success'],
     Suspensa: ['Suspensa', 'destructive'],
   } satisfies Record<StatusEmpresa, Aparencia>,
+  cobranca: {
+    SemPlano: ['Sem plano', 'outline'],
+    EmDia: ['Em dia', 'success'],
+    VenceEmBreve: ['Vence em breve', 'warning'],
+    EmAtraso: ['Em atraso', 'destructive'],
+  } satisfies Record<SituacaoCobranca, Aparencia>,
   servico: {
     Ativo: ['Ativo', 'success'],
     Inativo: ['Inativo', 'outline'],

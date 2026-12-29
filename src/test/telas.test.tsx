@@ -73,9 +73,19 @@ describe('navegação por perfil', { timeout: 30_000 }, () => {
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeTruthy()
   })
 
-  it('o administrador cai na lista de empresas', async () => {
-    simular('AdminPlataforma')
-    await entrar(abrir('/entrar'))
+  it('o administrador cai no painel e chega à lista de empresas pelo menu', async () => {
+    simular('AdminPlataforma', {
+      '/api/v1/empresas/resumo': {
+        totalEmpresas: 0, ativas: 0, suspensas: 0, visiveisNoApp: 0, novasEm7Dias: 0, novasEm30Dias: 0,
+        agendamentos7Dias: 0, agendamentos30Dias: 0, pedidos7Dias: 0, pedidos30Dias: 0, semUso: [], empresasSemDados: 0,
+        emAtraso: 0, vencemEm7Dias: 0, semPlano: 0, receitaMensalPrevista: 0, empresasEmAtraso: [],
+      },
+    })
+    const usuario = abrir('/entrar')
+    await entrar(usuario)
+    expect(await screen.findByLabelText('Empresas ativas: 0')).toBeTruthy()
+
+    await usuario.click(screen.getByRole('link', { name: 'Empresas' }))
     expect(await screen.findByText('Nenhuma empresa cadastrada.')).toBeTruthy()
   })
 
